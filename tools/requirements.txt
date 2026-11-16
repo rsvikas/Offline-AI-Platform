@@ -1,0 +1,8 @@
+# Python dependencies for knowledge database builder
+# Run: pip install -r requirements.txt
+
+pymupdf>=1.19.0
+sentence-transformers>=2.2.0
+pytesseract>=0.3.10
+pdf2image>=1.16.0
+numpy>=1.21.0

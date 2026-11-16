@@ -1,0 +1,11 @@
+﻿*.gguf
+*.db
+*.db-shm
+*.db-wal
+*.backup
+*.log
+*.aar
+.gradle/
+build/
+**/build/
+local.properties
