@@ -1,4 +1,4 @@
-package com.offlineai.platform.core.database
+﻿package com.offlineai.platform.core.database
 
 import android.util.Log
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -206,7 +206,7 @@ class DocumentRepositoryImpl @Inject constructor(
             val candidates = chunkDao.searchByKeyword(
                 SimpleSQLiteQuery(sql, arrayOf(matchExpression, CANDIDATE_LIMIT))
             )
-            val totalDocs = documentDao.getDocumentCount().coerceAtLeast(1)
+            val totalCandidates = candidates.size.coerceAtLeast(1)
             val docFreq = mutableMapOf<String, Int>()
             for (term in terms) {
                 var df = 0
@@ -220,7 +220,7 @@ class DocumentRepositoryImpl @Inject constructor(
             }
             val idfWeights = terms.associateWith { term ->
                 val df = docFreq[term] ?: 1
-                (Math.log(totalDocs.toDouble() / (df + 1.0)) + 1.0).toFloat()
+                (Math.log(totalCandidates.toDouble() / (df + 1.0)) + 1.0).toFloat()
             }
 
             val results = candidates
@@ -295,13 +295,20 @@ class DocumentRepositoryImpl @Inject constructor(
                 scores[chunk] = scores.getOrDefault(chunk, 0f) + (1f / (k + index + 1))
             }
 
-            // 3. Return top-ranked chunks with per-document diversity (max 2 chunks per doc)
+            // 3. Return top-ranked chunks in global RRF order with max 2 chunks per doc
+            val docCounts = mutableMapOf<String, Int>()
             scores.entries
                 .sortedByDescending { it.value }
                 .map { it.key }
-                .groupBy { it.documentName }
-                .values
-                .flatMap { it.take(MAX_CHUNKS_PER_DOCUMENT) }
+                .filter { chunk ->
+                    val count = docCounts.getOrDefault(chunk.documentName, 0)
+                    if (count < MAX_CHUNKS_PER_DOCUMENT) {
+                        docCounts[chunk.documentName] = count + 1
+                        true
+                    } else {
+                        false
+                    }
+                }
                 .take(limit)
         }
     }
@@ -314,3 +321,4 @@ class DocumentRepositoryImpl @Inject constructor(
         tokenCount = tokenCount
     )
 }
+
