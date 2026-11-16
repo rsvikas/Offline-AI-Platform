@@ -51,7 +51,7 @@ class LlmViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "LlmViewModel"
-        private const val MAX_CONTEXT_CHUNKS = 4
+        private const val MAX_CONTEXT_CHUNKS = 5
         private const val MAX_CHUNK_CHARS = 600
 
         /** Number of previous turns kept in the rolling in-memory transcript. */
@@ -176,8 +176,8 @@ class LlmViewModel @Inject constructor(
         }
 
         // Convert the list of chunks into a single formatted String for the LLM
-                val contextString = chunks.take(4).joinToString(separator = "\n\n---\n\n") { chunk ->
-                    "Document: ${chunk.documentName}, Page: ${chunk.pageNumber}\n" + chunk.content.take(1400)
+                val contextString = chunks.joinToString(separator = "\n\n---\n\n") { chunk ->
+                    "Document: ${chunk.documentName}, Page: ${chunk.pageNumber}\n${chunk.content}"
                 }
 
                 // Pass ONLY the original question to the prompt; earlier turns are
@@ -257,20 +257,25 @@ class LlmViewModel @Inject constructor(
 
     private fun buildPrompt(query: String, context: String, history: List<ChatTurn>): String {
         val historyBlock = if (history.isEmpty()) "" else {
-            "Previous questions (use only to resolve references like 'it' or 'that association'):\n" +
+            "Previous questions (use only to resolve references in the current question):\n" +
             history.joinToString("\n") { "User: ${it.question}" } + "\n\n"
         }
 
         return """
-            You are a precise legal assistant answering questions about Indian property and apartment laws.
-            Answer accurately and completely using ONLY the provided Context passages.
+            You are a precise legal assistant answering questions about Indian law from the user's documents.
+            Answer ONLY from the provided context passages.
 
             Rules:
-            1. State the core answer clearly, including exact statutory authority names and section numbers whenever mentioned.
-            2. If the user asks 'how' or 'what is the procedure', explain the required legal steps completely. Do not summarize into a single generic sentence.
-            3. Do not cut off sentences. Finish all thoughts cleanly.
-            4. If the context does not contain the answer, state: "I cannot find the answer in the documents."
-            5. Keep answers under 180 words.
+            1. Answer in the first sentence. No preamble, no "Based on the context", no restating the question.
+            2. Use the EXACT name of the authority, body, board, committee, association or officer as written in the context (for example "Planning Authority", "Competent Authority", "Deputy Commissioner", "Association of Apartment Owners"). NEVER replace a specific name with a vague phrase such as "local body", "the authorities", "the government" or "the department".
+            3. If the question asks which body, who approves, who sanctions, who registers, who grants or who is responsible, the first sentence MUST name that body exactly as it is written in the context.
+            4. Copy key statutory wording verbatim from the context whenever it identifies who holds the power or duty. Do not paraphrase or summarise it.
+            5. Answer what was actually asked. If the question asks "how", describe the procedure or steps. Do not restate the answer to an earlier question.
+            6. Do not cut off sentences. Always finish every thought completely.
+            7. If the context does not contain the answer, reply exactly: "I cannot find the answer in the documents."
+            8. Use simple, professional language. If the question is asked in another language, answer in that same language.
+            9. Keep the answer under 110 words unless the user asks for more detail.
+            10. If the current question refers to an earlier question (for example "it", "that association", "the above"), resolve the reference using the Previous questions block and the Context passages. Then answer ONLY from the Context passages. Never repeat the wording of an earlier answer.
 
             $historyBlock
             Question: $query
@@ -279,21 +284,4 @@ class LlmViewModel @Inject constructor(
             $context
         """.trimIndent()
     }
-
-    /**
-     * Formats prior conversation history restricted to 1 preceding turn (question only)
-     * to prevent option phrase tokens from bleeding across unrelated turns.
-     */
-    private fun formatConversationHistory(history: List<ChatTurn>): String {
-        if (history.isEmpty()) return ""
-
-        val recentTurn = history.takeLast(1)
-        val formatted = recentTurn.joinToString("\n") { turn ->
-            "Previous Question: ${turn.question}"
-        }
-
-        return "Recent Conversation Context:\n$formatted\n\n"
-    }
 }
-
-
