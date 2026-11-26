@@ -1,0 +1,14 @@
+*.log
+*.txt
+*.bat
+*.cmd
+*.db
+*.db-shm
+*.db-wal
+*.backup
+*.gguf
+*.aar
+apply_*.py
+fix_*.py
+pdf_source/
+.gradle/

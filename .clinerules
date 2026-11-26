@@ -1,0 +1,4 @@
+- Answer directly and concisely. Skip verbose narration and reasoning text.
+- Read and modify ONLY the files explicitly tagged with `@` in the user prompt. Do not search, list, or read untagged files (unless no `@` file was tagged, in which case ask which file to open).
+- Never put Kotlin statements, comments, or `Log.d` calls inside `""" ... """` raw string literals.
+- Do not run Gradle commands (`gradlew` / `gradlew.bat`) unless explicitly given a compiler error log; I will compile in my terminal.
