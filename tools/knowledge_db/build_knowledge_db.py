@@ -15,7 +15,18 @@ Paths are anchored to this file's location, so it is 100% repeatable from any
 working directory:
 
   python tools/knowledge_db/build_knowledge_db.py
+
+Optional flags redirect the input and output:
+
+  python tools/knowledge_db/build_knowledge_db.py \
+      --source-dir <documents> --output-dir <output>
+
+Without flags the legacy behaviour is preserved: build from ``pdf_source/`` and
+publish to ``app/src/main/assets/databases/knowledge.db``. When ``--output-dir``
+or ``--output-db`` is supplied the built database is written only to that
+location and the Android app asset is left untouched.
 """
+import argparse
 import csv
 import json
 import logging
@@ -69,11 +80,12 @@ SQL_EMBEDDINGS = ("CREATE TABLE IF NOT EXISTS embeddings (chunk_id TEXT NOT NULL
 # EXACT SQL required by the Android FTS4 queries (FTS4 rowid == chunks.rowId)
 SQL_FTS4 = "CREATE VIRTUAL TABLE IF NOT EXISTS fts_chunks USING fts4(content, tokenize=porter)"
 
+DB_NAME = "knowledge.db"
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "pdf_source"
 ASSETS_DIR = ROOT / "app" / "src" / "main" / "assets" / "databases"
-DB_PATH = ROOT / "knowledge.db"          # working copy, rebuilt from scratch every run
-FINAL_DB = ASSETS_DIR / "knowledge.db"   # the file the Android app reads via createFromAsset
+DB_PATH = ROOT / DB_NAME          # working copy, rebuilt from scratch every run
+FINAL_DB = ASSETS_DIR / DB_NAME   # the file the Android app reads via createFromAsset
 
 CHUNK_SIZE = 2000
 CHUNK_OVERLAP = 400
@@ -267,27 +279,84 @@ def verify_database(db_path):
     con.close()
     return failures
 
-def main():
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+def parse_args(argv=None):
+    """Parse optional CLI flags; the defaults preserve the original behaviour."""
+    parser = argparse.ArgumentParser(
+        description="Build the knowledge database from source documents.",
+    )
+    parser.add_argument(
+        "--source-dir",
+        type=Path,
+        default=None,
+        help=f"Directory containing the source documents (default: {SOURCE_DIR}).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Directory to write the built database into. When set, the Android "
+             "app asset (app/src/main/assets/databases/knowledge.db) is NOT touched.",
+    )
+    parser.add_argument(
+        "--output-db",
+        type=Path,
+        default=None,
+        help="Explicit path for the built database. Takes precedence over "
+             "--output-dir; when set, the Android app asset is NOT touched.",
+    )
+    parser.add_argument(
+        "--db-name",
+        default=DB_NAME,
+        help=f"Database file name used together with --output-dir (default: {DB_NAME}).",
+    )
+    return parser.parse_args(argv)
+
+
+def resolve_paths(args):
+    """Return ``(source_dir, build_db, publish_db)`` for the parsed arguments.
+
+    ``publish_db`` is ``None`` whenever an explicit output location is requested,
+    which guarantees the Android app asset is never modified in that case.
+    """
+    source_dir = Path(args.source_dir or SOURCE_DIR).expanduser().resolve()
+    if args.output_db is not None:
+        build_db = Path(args.output_db).expanduser().resolve()
+        publish_db = None
+    elif args.output_dir is not None:
+        build_db = Path(args.output_dir).expanduser().resolve() / args.db_name
+        publish_db = None
+    else:
+        # Legacy default: build a working copy in the repo root and publish it to
+        # the Android app assets folder.
+        build_db = DB_PATH
+        publish_db = FINAL_DB
+    return source_dir, build_db, publish_db
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    source_dir, build_db, publish_db = resolve_paths(args)
+
     logger.info(f"Loading embedding model: {MODEL_NAME}")
     model = SentenceTransformer(MODEL_NAME)
 
     source_files = []
-    for f in os.listdir(SOURCE_DIR):
+    for f in os.listdir(source_dir):
         if os.path.splitext(f)[1].lower() in SUPPORTED_EXTENSIONS:
-            source_files.append(os.path.join(SOURCE_DIR, f))
+            source_files.append(os.path.join(source_dir, f))
 
     if not source_files:
-        logger.error(f"No supported files found in {SOURCE_DIR}.")
-        return
+        logger.error(f"No supported files found in {source_dir}.")
+        return 1
 
     # Fresh working copy on every run -> the output is 100% repeatable and can
     # never inherit a stale schema from a previous build.
-    if DB_PATH.exists():
-        DB_PATH.unlink()
+    build_db.parent.mkdir(parents=True, exist_ok=True)
+    if build_db.exists():
+        build_db.unlink()
 
     logger.info(f"Found {len(source_files)} files. Starting processing...")
-    conn = create_database(DB_PATH)
+    conn = create_database(build_db)
     c = conn.cursor()
     total_chunks = 0
     chunk_row_id = 0
@@ -346,20 +415,28 @@ def main():
     conn.commit()
     conn.close()
 
-    failures = verify_database(DB_PATH)
+    failures = verify_database(build_db)
     if failures:
-        raise SystemExit(f"Schema verification failed with {failures} check(s); asset NOT updated.")
-
-    if FINAL_DB.exists():
-        shutil.copy2(FINAL_DB, ROOT / "knowledge.db.previous-build.backup")
-    shutil.copy2(DB_PATH, FINAL_DB)
+        raise SystemExit(f"Schema verification failed with {failures} check(s); output NOT updated.")
 
     logger.info("=" * 50)
     logger.info("BUILD COMPLETE!")
     logger.info(f"Processed {len(source_files)} documents, {total_chunks} chunks.")
-    logger.info(f"Database saved to: {FINAL_DB} ({FINAL_DB.stat().st_size:,} bytes)")
-    logger.info("Uninstall + reinstall the app to pick up the new database.")
+
+    if publish_db is not None:
+        # Legacy behaviour: publish to the Android app assets folder.
+        ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        if FINAL_DB.exists():
+            shutil.copy2(FINAL_DB, ROOT / "knowledge.db.previous-build.backup")
+        shutil.copy2(build_db, publish_db)
+        logger.info(f"Database saved to: {publish_db} ({publish_db.stat().st_size:,} bytes)")
+        logger.info("Uninstall + reinstall the app to pick up the new database.")
+    else:
+        logger.info(f"Database saved to: {build_db} ({build_db.stat().st_size:,} bytes)")
+        logger.info("Android app asset was NOT modified (explicit output requested).")
     logger.info("=" * 50)
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

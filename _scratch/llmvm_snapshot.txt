@@ -1,0 +1,201 @@
+package com.offlineai.platform.llm
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.offlineai.platform.core.database.DocumentRepository
+import com.offlineai.platform.core.document.engine.models.DocumentChunk
+import com.offlineai.platform.core.modelmanager.ModelManager
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** One source citation for a generated answer (exact document name + page). */
+data class Citation(
+    val documentName: String,
+    val pageNumber: Int,
+)
+
+/**
+ * Drives the AI answer screen: model-download state and streaming LLM
+ * generation with RAG context from the local knowledge base.
+ *
+ * UI states: Idle, Downloading, Generating, Completed - plus a non-fatal
+ * Error state so the app never crashes while the model downloads or if
+ * inference fails.
+ */
+@HiltViewModel
+class LlmViewModel @Inject constructor(
+    private val modelManager: ModelManager,
+    private val llmEngine: LlmEngine,
+    private val documentRepository: DocumentRepository,
+) : ViewModel() {
+
+    companion object {
+        private const val TAG = "LlmViewModel"
+        private const val MAX_CONTEXT_CHUNKS = 3
+        private const val MAX_CHUNK_CHARS = 600
+    }
+
+    sealed interface ResponseState {
+        /** Model downloaded and ready; nothing generated yet. */
+        data object Idle : ResponseState
+
+        /** The .gguf model is still downloading (percent 0-100). */
+        data class Downloading(val percent: Int) : ResponseState
+
+        /** Streaming tokens; [text] is the partial answer generated so far.
+         *  [contextChunks] holds what hybrid search fed to the model. */
+        data class Generating(
+            val question: String,
+            val text: String,
+            val contextChunks: List<DocumentChunk> = emptyList(),
+        ) : ResponseState
+
+        /** Generation finished with the full answer, its source citations, and
+         *  the retrieved context chunks that grounded the answer. */
+        data class Completed(
+            val question: String,
+            val answer: String,
+            val citations: List<Citation>,
+            val contextChunks: List<DocumentChunk> = emptyList(),
+        ) : ResponseState
+
+        /** Non-fatal error (download failed, model missing, inference error). */
+        data class Error(val message: String) : ResponseState
+    }
+
+    private val _responseState = MutableStateFlow<ResponseState>(ResponseState.Idle)
+    val responseState: StateFlow<ResponseState> = _responseState.asStateFlow()
+
+    private val _draftQuestion = MutableStateFlow("")
+    val draftQuestion: StateFlow<String> = _draftQuestion.asStateFlow()
+
+    init {
+        // Poll DownloadManager so the answer screen can show "Downloading model..."
+        // while the .gguf is on its way.
+        viewModelScope.launch(Dispatchers.IO) {
+            while (isActive) {
+                val current = _responseState.value
+                // Never clobber a live generation or a finished answer.
+                if (current is ResponseState.Idle || current is ResponseState.Downloading) {
+                    when (val s = modelManager.queryDownloadState()) {
+                        is ModelManager.DownloadState.Ready ->
+                            if (current is ResponseState.Downloading) {
+                                _responseState.value = ResponseState.Idle
+                            }
+                        is ModelManager.DownloadState.Downloading ->
+                            _responseState.value = ResponseState.Downloading(s.percent)
+                        is ModelManager.DownloadState.Failed ->
+                            _responseState.value =
+                                ResponseState.Error("Model download failed: ${s.reason}")
+                        ModelManager.DownloadState.Idle -> {}
+                    }
+                }
+                delay(1_000)
+            }
+        }
+    }
+
+    fun onQuestionChanged(newQuestion: String) {
+        _draftQuestion.value = newQuestion
+    }
+
+    /**
+     * Sends [question] to the local LLM with retrieved document context.
+     * Streams tokens into [ResponseState.Generating] and finishes with
+     * [ResponseState.Completed]. All failures land in a non-fatal Error state.
+     */
+    fun send(question: String) {
+        val q = question.trim()
+        if (q.isEmpty()) return
+        val current = _responseState.value
+        if (current is ResponseState.Generating || current is ResponseState.Downloading) return
+        if (!llmEngine.isModelReady()) {
+            // Requirement: the app must not crash if the model is still downloading.
+            Log.w(TAG, "send() ignored - model not ready yet")
+            _responseState.value =
+                ResponseState.Error("The model is still downloading. Please wait and try again.")
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _responseState.value = ResponseState.Generating(q, "")
+                val chunks = retrieveContext(q)
+
+                // Convert the list of chunks into a single formatted String for the LLM
+                val contextString = chunks.joinToString(separator = "\n\n---\n\n") { chunk ->
+                    "Document: ${chunk.documentName}, Page: ${chunk.pageNumber}\n${chunk.content}"
+                }
+
+                val prompt = buildPrompt(q, contextString)
+                val citations = chunks.map { Citation(it.documentName, it.pageNumber) }
+                // Publish the retrieved context right away so the UI can show
+                // it while the answer streams.
+                _responseState.value = ResponseState.Generating(q, "", chunks)
+                val answer = StringBuilder()
+                Log.i(TAG, "generation started: '$q' (context chunks: ${chunks.size})")
+                llmEngine.generate(prompt) { piece ->
+                    answer.append(piece)
+                    _responseState.value =
+                        ResponseState.Generating(q, answer.toString(), chunks)
+                }
+                _responseState.value =
+                    ResponseState.Completed(q, answer.toString(), citations, chunks)
+                Log.i(TAG, "generation complete (${answer.length} chars, ${citations.size} citations)")
+            } catch (c: CancellationException) {
+                // Coroutine cancelled mid-generation (e.g., ViewModel cleared).
+                // Rethrow so cancellation completes silently - no Error state.
+                throw c
+            } catch (t: Throwable) {
+                Log.e(TAG, "generation failed: ${t.javaClass.simpleName}: ${t.message}")
+                _responseState.value = ResponseState.Error(t.message ?: "Generation failed")
+            }
+        }
+    }
+
+    private suspend fun retrieveContext(query: String): List<DocumentChunk> = try {
+        documentRepository.searchHybrid(query, MAX_CONTEXT_CHUNKS)
+    } catch (c: CancellationException) {
+        // The send coroutine was cancelled while retrieving context (e.g.,
+        // ViewModel cleared). Rethrow - this is not a retrieval failure.
+        throw c
+    } catch (t: Throwable) {
+        // Retrieval failure must not crash generation - answer without context.
+        Log.w(TAG, "context retrieval failed, answering without context: ${t.message}")
+        emptyList()
+    }
+
+    private fun buildPrompt(query: String, context: String): String {
+        return """
+            You are a precise legal assistant answering questions about Indian law from the user's documents.
+            Answer ONLY from the provided context.
+
+            Rules:
+            1. Answer in the first sentence. No preamble, no "Based on the context", no restating the question.
+            2. Use the EXACT name of the authority, body, board, committee or officer as written in the context (for example "Planning Authority", "Competent Authority", "Deputy Commissioner", "Town Planning Authority"). NEVER replace a specific name with a vague phrase such as "local body", "the authorities", "the government" or "the department".
+            3. Copy key statutory wording verbatim from the context whenever it identifies who holds the power or duty. Do not paraphrase or summarise it.
+            4. If the question asks who approves, who sanctions, who grants or who enforces something, name that authority explicitly in the first sentence.
+            5. Do not cut off sentences. Always finish every thought completely.
+            6. If the context does not contain the answer, reply exactly: "I cannot find the answer in the documents."
+            7. Use simple, professional language. If the question is asked in another language, answer in that same language.
+            8. Keep the answer under 150 words unless the user asks for more detail.
+
+            Question: $query
+
+            Context:
+            $context
+        """.trimIndent()
+    }
+    
+}
+
+	
+

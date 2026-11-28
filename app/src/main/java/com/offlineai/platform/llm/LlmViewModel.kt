@@ -1,5 +1,7 @@
 ﻿package com.offlineai.platform.llm
 
+import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +11,7 @@ import com.offlineai.platform.core.database.entities.ChatHistoryEntity
 import com.offlineai.platform.core.document.engine.models.DocumentChunk
 import com.offlineai.platform.core.modelmanager.ModelManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +46,7 @@ data class ChatTurn(
  */
 @HiltViewModel
 class LlmViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val modelManager: ModelManager,
     private val llmEngine: LlmEngine,
     private val documentRepository: DocumentRepository,
@@ -51,8 +55,33 @@ class LlmViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "LlmViewModel"
+        private const val DIAG = "DiagLog"
+
+        /** Prompt dump chunk size: keeps every DiagLog line well under logcat's limit. */
+        private const val PROMPT_DIAG_CHUNK = 1800
+
+        /** Fallback reason vocabulary for DiagLog; see [fallbackReasonCode]. */
+        private const val FALLBACK_REASON_NONE = "none"
+        private const val FALLBACK_REASON_MODEL_REFUSAL = "model refusal"
+        private const val FALLBACK_REASON_TIMEOUT = "timeout"
+        private const val FALLBACK_REASON_CONTEXT_OVERFLOW = "context overflow"
+        private const val FALLBACK_REASON_RUNNER_ERROR = "runner error"
+        private const val FALLBACK_REASON_MEMORY_TRIM = "memory trim"
+        private const val FALLBACK_REASON_EMPTY_OUTPUT = "empty output"
         private const val MAX_CONTEXT_CHUNKS = 5
         private const val MAX_CHUNK_CHARS = 600
+
+        /**
+         * Prompt context budget: only the top-ranked chunks reach the prompt, each
+         * capped at [MAX_CHUNK_PROMPT_CHARS] characters. Retrieval itself is
+         * untouched - every retrieved chunk still drives citations, SOURCES>>> and
+         * the UI context list.
+         */
+        private const val MAX_PROMPT_CHUNKS = 3
+        private const val MAX_CHUNK_PROMPT_CHARS = 700
+
+        /** How far back from the cap a sentence terminator may sit to be used. */
+        private const val SENTENCE_LOOKBACK_CHARS = 200
 
         /** Number of previous turns kept in the rolling in-memory transcript. */
         private const val MAX_HISTORY_TURNS = 2
@@ -62,6 +91,35 @@ class LlmViewModel @Inject constructor(
 
         /** Fallback answer; turns that produced it are not fed back as history. */
         private const val FALLBACK_ANSWER = "I cannot find the answer in the documents."
+
+        /**
+         * Response length caps, in words, injected into the prompt. Word counts
+         * (not characters) keep generated answers comfortably inside the engine's
+         * generation token budget: direct factual answers stay short, while
+         * procedural or multi-step answers get enough room to finish every step.
+         */
+        private const val MAX_DIRECT_ANSWER_WORDS = 80
+        private const val MAX_PROCEDURAL_ANSWER_WORDS = 180
+
+        /**
+         * [FALLBACK_ANSWER] reduced to lowercase words only, so a refusal is still
+         * recognised when the model wraps it in quotes, markdown emphasis or stray
+         * punctuation.
+         */
+        private val FALLBACK_ANSWER_NORMALIZED = normalizeForFallbackCheck(FALLBACK_ANSWER)
+
+        /**
+         * The refusal phrase without its leading pronoun and modal verb ("find the
+         * answer in the documents"), so a paraphrased refusal such as "I could not
+         * find the answer in the documents" is still recognised, while ordinary
+         * grounded answers never contain that wording.
+         */
+        private val FALLBACK_CORE_NORMALIZED =
+            FALLBACK_ANSWER_NORMALIZED.removePrefix("i ").substringAfter(" ")
+
+        /** Lowercases [text] and reduces it to single-space separated words. */
+        private fun normalizeForFallbackCheck(text: String): String =
+            text.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
     }
 
     sealed interface ResponseState {
@@ -100,12 +158,30 @@ class LlmViewModel @Inject constructor(
 
     /**
      * Rolling in-memory transcript of the current session (no persistence).
+     * Refusal turns (the grounding fallback answer) are never added, so a
+     * follow-up question is answered fresh instead of echoing a refusal.
      * Exposed read-only so the answer screen can render the conversation.
      */
     private val _conversationHistory = MutableStateFlow<List<ChatTurn>>(emptyList())
     val conversationHistory: StateFlow<List<ChatTurn>> = _conversationHistory.asStateFlow()
 
+    /**
+     * Content-pack metadata read from `assets/manifest.json` (safe defaults when
+     * the asset is missing or malformed). Exposed so the UI can render the pack's
+     * [PackManifest.displayName] and, when present, its
+     * [PackManifest.sampleQuestions]. Starts at [PackManifest.DEFAULT] and is
+     * replaced once the asset has been read off the main thread.
+     */
+    private val _packManifest = MutableStateFlow(PackManifest.DEFAULT)
+    val packManifest: StateFlow<PackManifest> = _packManifest.asStateFlow()
+
     init {
+        // Load the content-pack manifest off the main thread. Safe defaults are
+        // already published, so a missing or corrupt asset never blocks the UI.
+        viewModelScope.launch(Dispatchers.IO) {
+            _packManifest.value = PackManifest.load(context)
+        }
+
         // Poll DownloadManager so the answer screen can show "Downloading model..."
         // while the .gguf is on its way.
         viewModelScope.launch(Dispatchers.IO) {
@@ -140,9 +216,13 @@ class LlmViewModel @Inject constructor(
      * Streams tokens into [ResponseState.Generating] and finishes with
      * [ResponseState.Completed]. All failures land in a non-fatal Error state.
      *
-     * Retrieval uses only the current question, while the prompt receives the
-     * previous QUESTIONS - never the previous answers, which the model would
-     * otherwise copy verbatim.
+     * Retrieval uses only the current question - never an expanded or merged
+     * query - so a new question cannot inherit an earlier question's vocabulary
+     * and documents. Reference resolution ("it", "the above") is the model's job,
+     * and it gets what it needs from the recent-conversation block in the prompt.
+     *
+     * Refusal turns (the grounding fallback answer) are dropped from the rolling
+     * transcript so follow-up questions do not echo refusals.
      */
     fun send(question: String) {
         val q = question.trim()
@@ -157,36 +237,112 @@ class LlmViewModel @Inject constructor(
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
+            // Diagnostics only: captured as soon as they are known so the catch
+            // block can still report prompt/context sizes for a runner error.
+            var diagPromptChars = -1
+            var diagContextChars = -1
+            var diagContextLength = 0
+            var diagMaxTokens = 0
+            var diagTruncated = false
             try {
                 _responseState.value = ResponseState.Generating(q, "")
 
-                // Retrieval uses ONLY the current question. Expanding the query with
-                // the previous question made a NEW question inherit the previous
-                // topic's documents - asking "who approves the building plan
-                // sanction" after an apartment question retrieved the apartment
-                // rules instead of the building bye-laws. Reference resolution is
-                // the model's job, and it gets that from the Previous questions
-                // block in the prompt.
+                val diagStart = SystemClock.elapsedRealtime()
+                val diagStartWall = System.currentTimeMillis()
+
+                // Retrieval uses ONLY the current question, never a query expanded
+                // with earlier turns: doing that made a NEW question inherit the
+                // previous topic's vocabulary and documents - asking about one
+                // topic after a question on a different topic retrieved that
+                // topic's documents instead of the correct ones. Reference
+                // resolution ("it", "the above") is the model's job, and it gets
+                // what it needs from the recent-conversation block in the prompt.
                 val chunks = retrieveContext(q)
+                val diagAfterRetrieval = SystemClock.elapsedRealtime()
+                Log.d(
+                    DIAG,
+                    "retrieval wallMs=${diagAfterRetrieval - diagStart} chunks=${chunks.size} chars=${chunks.sumOf { it.content.length }} pages=[${chunks.joinToString(",") { "${it.documentName}#p${it.pageNumber}" }}]"
+                )
 
-        // GUARD: If no documents were retrieved, fail early without LLM generation
-        if (chunks.isEmpty()) {
-            _responseState.value = ResponseState.Completed(q, "I cannot find the answer in the documents.", emptyList())
-            return@launch
-        }
-
-        // Convert the list of chunks into a single formatted String for the LLM
-                val contextString = chunks.joinToString(separator = "\n\n---\n\n") { chunk ->
-                    "Document: ${chunk.documentName}, Page: ${chunk.pageNumber}\n${chunk.content}"
+                // GUARD: if no documents were retrieved, fail early without LLM
+                // generation and refuse with the same grounded fallback answer.
+                if (chunks.isEmpty()) {
+                    _responseState.value =
+                        ResponseState.Completed(q, FALLBACK_ANSWER, emptyList())
+                    Log.d(
+                        DIAG,
+                        "generation skipped fallback=true reason=no-context wallStart=$diagStartWall totalMs=${SystemClock.elapsedRealtime() - diagStart}"
+                    )
+                    val noContextPreset = modelManager.selectPreset()
+                    Log.d(
+                        DIAG,
+                        "gen[fallback] fallbackReason=$FALLBACK_REASON_EMPTY_OUTPUT detail=no-context-retrieved " +
+                            "stopReason=${LlmEngine.STOP_NOT_RUN} " +
+                            promptTokenSummary(
+                                prompt = null,
+                                contextString = null,
+                                historyTurns = conversationHistory.value,
+                                contextLength = noContextPreset?.runtime?.contextLength ?: 0,
+                                maxTokens = noContextPreset?.runtime?.maxTokens ?: 0,
+                                truncated = false
+                            )
+                    )
+                    return@launch
                 }
 
-                // Pass ONLY the original question to the prompt; earlier turns are
-                // added inside buildPrompt as the "Previous questions:" block.
+                // Prompt context budget: keep the top-ranked chunks only and cap each
+                // one, so prefill stays small. [chunks] itself is untouched - citations,
+                // SOURCES>>> and the UI still see every retrieved chunk.
+                val promptChunks = chunks.take(MAX_PROMPT_CHUNKS)
+                val droppedChunks = chunks.drop(MAX_PROMPT_CHUNKS)
+                if (droppedChunks.isNotEmpty()) {
+                    Log.d(
+                        DIAG,
+                        "gen[budget] droppedSources=[${droppedChunks.joinToString(",") { "${it.documentName}#p${it.pageNumber}" }}]"
+                    )
+                }
+
+                // Convert the kept chunks into a single formatted String.
+                val contextString = promptChunks.joinToString(separator = "\n\n---\n\n") { chunk ->
+                    "Document: ${chunk.documentName}, Page: ${chunk.pageNumber}\n" +
+                        capChunk(chunk.content)
+                }
+
+                // Pass ONLY the original question to the prompt. Earlier turns are
+                // added inside buildPrompt as the recent-conversation block, which
+                // is used solely to resolve references - never for retrieval.
                 val prompt = buildPrompt(q, contextString, conversationHistory.value)
+                val diagAfterPrompt = SystemClock.elapsedRealtime()
+
+                // Prompt size, estimated tokens and context headroom.
+                val preset = modelManager.selectPreset()
+                val contextLength = preset?.runtime?.contextLength ?: 0
+                val maxTokens = preset?.runtime?.maxTokens ?: 0
+                val promptTokens = prompt.length / 4
+                val truncated = contextLength in 1 until promptTokens
+                diagPromptChars = prompt.length
+                diagContextChars = contextString.length
+                diagContextLength = contextLength
+                diagMaxTokens = maxTokens
+                diagTruncated = truncated
+                Log.d(
+                    DIAG,
+                    "prompt chars=${prompt.length} estTokens=$promptTokens contextChars=${contextString.length} contextLength=$contextLength maxTokens=$maxTokens headroomTokens=${contextLength - promptTokens} headroomAfterOutput=${contextLength - promptTokens - maxTokens} tier=${preset?.tier ?: "none"} historyTurns=${conversationHistory.value.size} chunks=${chunks.size} retrievalMs=${diagAfterRetrieval - diagStart} buildMs=${diagAfterPrompt - diagAfterRetrieval}"
+                )
+                Log.d(
+                    DIAG,
+                    "gen[budget] retrieved=${chunks.size} kept=${promptChunks.size} dropped=${droppedChunks.size} contextChars=${contextString.length} contextTokens=${contextString.length / 4} promptTokens=$promptTokens maxTokens=$maxTokens"
+                )
 
                 // TEMPORARY diagnostic logging (remove before release).
                 // Split into <=3000-char lines so logcat never truncates it.
                 prompt.chunked(3000).forEach { Log.i(TAG, "PROMPT>>> $it") }
+
+                // Full prompt text, chunked so logcat never truncates a line.
+                val promptParts = prompt.chunked(PROMPT_DIAG_CHUNK)
+                promptParts.forEachIndexed { index, part ->
+                    Log.d(DIAG, "prompt[${index + 1}/${promptParts.size}] $part")
+                }
 
                 val citations = chunks.map { Citation(it.documentName, it.pageNumber) }
                 // Publish the retrieved context right away so the UI can show
@@ -195,13 +351,52 @@ class LlmViewModel @Inject constructor(
                 val answer = StringBuilder()
                 Log.i(TAG, "generation started: '$q' (context chunks: ${chunks.size})")
                 Log.i(TAG, "SOURCES>>> " + chunks.joinToString { "${it.documentName} p.${it.pageNumber}" })
+                val diagGenStart = SystemClock.elapsedRealtime()
+                val diagGenStartWall = System.currentTimeMillis()
+                var ttftMs = -1L
+                var emittedPieces = 0
                 llmEngine.generate(prompt) { piece ->
+                    if (piece.isNotEmpty()) {
+                        if (ttftMs < 0L) ttftMs = SystemClock.elapsedRealtime() - diagGenStart
+                        emittedPieces++
+                    }
                     answer.append(piece)
                     _responseState.value =
                         ResponseState.Generating(q, answer.toString(), chunks)
                 }
-                _responseState.value =
-                    ResponseState.Completed(q, answer.toString(), citations, chunks)
+                val diagGenMs = SystemClock.elapsedRealtime() - diagGenStart
+                // A blank generation (the engine emitted no tokens at all) is not an
+                // answer: publish the exact fallback the abstention rule asks for
+                // instead of an empty reply, so the screen and the transcript agree.
+                val answerText = answer.toString().ifBlank { FALLBACK_ANSWER }
+                val outChars = answerText.length
+                val outTokens = outChars / 4
+                val fallbackTriggered = isFallbackAnswer(answerText)
+                val tokPerSec = if (diagGenMs > 0) outTokens * 1000.0 / diagGenMs else 0.0
+                val tokPerSecText = "%.1f".format(tokPerSec)
+                _responseState.value = ResponseState.Completed(q, answerText, citations, chunks)
+                Log.d(
+                    DIAG,
+                    "generation startWall=$diagGenStartWall endWall=${System.currentTimeMillis()} durationMs=$diagGenMs chars=$outChars estTokens=$outTokens estTokPerSec=$tokPerSecText citations=${citations.size} fallback=$fallbackTriggered streamedChars=${answer.length} stageTotalMs=${SystemClock.elapsedRealtime() - diagStart}"
+                )
+                val stopReason = llmEngine.lastStopReason
+                val engineError = llmEngine.lastError
+                Log.d(
+                    DIAG,
+                    "gen[telemetry] stopReason=$stopReason stopReasonSource=engine(LlmEngine.lastStopReason) ttftMs=$ttftMs durationMs=$diagGenMs pieces=$emittedPieces enginePieces=${llmEngine.lastEmittedPieces} engineError=${engineError ?: "none"} outChars=$outChars outTokens=$outTokens estTokPerSec=$tokPerSecText citations=${citations.size}"
+                )
+                Log.d(
+                    DIAG,
+                    "gen[tokens] ${promptTokenSummary(prompt, contextString, conversationHistory.value, contextLength, maxTokens, truncated)}"
+                )
+                if (fallbackTriggered) {
+                    Log.d(
+                        DIAG,
+                        "gen[fallback] fallbackReason=${fallbackReasonCode(stopReason, truncated, fallbackTriggered)} " +
+                            "stopReason=$stopReason ttftMs=$ttftMs engineError=${engineError ?: "none"} " +
+                            promptTokenSummary(prompt, contextString, conversationHistory.value, contextLength, maxTokens, truncated)
+                    )
+                }
 
                 // Persist completed Q&A turn to local SQLite for offline review
                 viewModelScope.launch {
@@ -210,7 +405,7 @@ class LlmViewModel @Inject constructor(
                         chatHistoryDao.insert(
                             ChatHistoryEntity(
                                 question = q,
-                                answer = answer.toString(),
+                                answer = answerText,
                                 documentName = firstChunk?.documentName,
                                 pageNumber = firstChunk?.pageNumber
                             )
@@ -222,14 +417,18 @@ class LlmViewModel @Inject constructor(
 
                 // Append the finished exchange to the rolling transcript and keep
                 // only the last MAX_HISTORY_TURNS turns (in-memory, not persisted).
-                val turn = ChatTurn(
-                    question = q,
-                    answer = answer.toString().take(MAX_HISTORY_ANSWER_CHARS),
-                    citations = citations,
-                    contextChunks = chunks,
-                )
-                _conversationHistory.value =
-                    (_conversationHistory.value + turn).takeLast(MAX_HISTORY_TURNS)
+                // Refusal turns are skipped: replaying one would make a follow-up
+                // question echo the refusal instead of answering from fresh context.
+                if (!isFallbackAnswer(answerText)) {
+                    val turn = ChatTurn(
+                        question = q,
+                        answer = answerText.take(MAX_HISTORY_ANSWER_CHARS),
+                        citations = citations,
+                        contextChunks = chunks,
+                    )
+                    _conversationHistory.value =
+                        (_conversationHistory.value + turn).takeLast(MAX_HISTORY_TURNS)
+                }
 
                 Log.i(TAG, "generation complete (${answer.length} chars, ${citations.size} citations)")
             } catch (c: CancellationException) {
@@ -238,6 +437,19 @@ class LlmViewModel @Inject constructor(
                 throw c
             } catch (t: Throwable) {
                 Log.e(TAG, "generation failed: ${t.javaClass.simpleName}: ${t.message}")
+                val promptTokensAtFallback =
+                    if (diagPromptChars < 0) "not-built" else "${diagPromptChars / 4}(est)"
+                val contextTokensAtFallback =
+                    if (diagContextChars < 0) "none" else "${diagContextChars / 4}(est)"
+                val historyTokensAtFallback =
+                    conversationHistory.value.sumOf { it.question.length + it.answer.length } / 4
+                Log.d(
+                    DIAG,
+                    "gen[fallback] fallbackReason=$FALLBACK_REASON_RUNNER_ERROR detail=${t.javaClass.simpleName} state=error " +
+                        "promptTokens=$promptTokensAtFallback historyTokens=$historyTokensAtFallback(est) " +
+                        "contextTokens=$contextTokensAtFallback maxTokens=$diagMaxTokens " +
+                        "contextLength=$diagContextLength truncated=${if (diagTruncated) "yes" else "no"}"
+                )
                 _responseState.value = ResponseState.Error(t.message ?: "Generation failed")
             }
         }
@@ -255,34 +467,172 @@ class LlmViewModel @Inject constructor(
         emptyList()
     }
 
+    /**
+     * Builds the generation prompt with attention-first ordering:
+     *
+     * 1. The pack's `role_persona`, the universal grounding/guardrail rules and,
+     *    when the active pack ships them, its `domain_rules` - the blocks the
+     *    model must attend to first.
+     * 2. The compact recent-conversation block, used only to resolve pronouns and
+     *    references such as "it" or "the above".
+     * 3. `Question:` and `Context:` kept adjacent at the very bottom, so the
+     *    retrieved passages are the last thing the model reads before generating.
+     *
+     * Every domain-specific instruction comes from the content pack, so this
+     * method stays free of subject-specific wording.
+     */
     private fun buildPrompt(query: String, context: String, history: List<ChatTurn>): String {
-        val historyBlock = if (history.isEmpty()) "" else {
-            "Previous questions (use only to resolve references in the current question):\n" +
-            history.joinToString("\n") { "User: ${it.question}" } + "\n\n"
+        val manifest = _packManifest.value
+
+        // Pack-provided guidance (empty when the pack ships none).
+        val domainRules = manifest.domainRules.trim()
+        val domainRulesBlock = if (domainRules.isEmpty()) "" else "Domain rules:\n$domainRules\n\n"
+
+        // Refusal turns never reach the prompt: replaying one would make the
+        // model echo the earlier refusal instead of answering the new question.
+        val usableHistory = history.filter { !isFallbackAnswer(it.answer) }
+        val historyBlock = if (usableHistory.isEmpty()) "" else {
+            "Recent conversation (reference only - resolve pronouns and references " +
+                "such as \"it\" or \"the above\" here; never repeat or copy these " +
+                "earlier answers, and still answer strictly from the Context):\n" +
+                usableHistory.joinToString("\n") {
+                    "User: ${it.question}\nAssistant: ${it.answer}"
+                } + "\n\n"
         }
 
-        return """
-            You are a precise legal assistant answering questions about Indian law from the user's documents.
-            Answer ONLY from the provided context passages.
+        // Top of the prompt: persona plus the universal grounding/guardrail rules.
+        // Kept in its own template so interpolated pack text cannot disturb the
+        // indentation of the instruction block.
+        val instructions = """
+            ${manifest.rolePersona}
 
-            Rules:
-            1. Answer in the first sentence. No preamble, no "Based on the context", no restating the question.
-            2. Use the EXACT name of the authority, body, board, committee, association or officer as written in the context (for example "Planning Authority", "Competent Authority", "Deputy Commissioner", "Association of Apartment Owners"). NEVER replace a specific name with a vague phrase such as "local body", "the authorities", "the government" or "the department".
-            3. If the question asks which body, who approves, who sanctions, who registers, who grants or who is responsible, the first sentence MUST name that body exactly as it is written in the context.
-            4. Copy key statutory wording verbatim from the context whenever it identifies who holds the power or duty. Do not paraphrase or summarise it.
-            5. Answer what was actually asked. If the question asks "how", describe the procedure or steps. Do not restate the answer to an earlier question.
-            6. Do not cut off sentences. Always finish every thought completely.
-            7. If the context does not contain the answer, reply exactly: "I cannot find the answer in the documents."
-            8. Use simple, professional language. If the question is asked in another language, answer in that same language.
-            9. Keep the answer under 110 words unless the user asks for more detail.
-            10. If the current question refers to an earlier question (for example "it", "that association", "the above"), resolve the reference using the Previous questions block and the Context passages. Then answer ONLY from the Context passages. Never repeat the wording of an earlier answer.
-
-            $historyBlock
-            Question: $query
-
-            Context:
-            $context
+            Grounding and guardrails (always apply):
+            1. Answer using ONLY the provided Context - never assume, extrapolate, or use outside knowledge.
+            2. Give a direct answer in the first sentence with no preamble, using only names, titles, and numbers from the Context - never invent a number.
+            3. If the answer is not clearly supported by the Context, or if the Context is about a different Act, section, or rule than asked, or does not contain the specific Act or section asked, reply with exactly "$FALLBACK_ANSWER" and nothing else.
         """.trimIndent()
+
+        // Middle: recent conversation. Bottom: Question and Context adjacent.
+        return instructions + "\n\n" + domainRulesBlock + historyBlock +
+            "Question: " + query + "\n\nContext:\n" + context
+    }
+
+    /**
+     * True when [answer] is a refusal: the grounding fallback, a blank reply, or a
+     * fallback sentence followed by extra wording. Comparison ignores case, quotes,
+     * markdown emphasis, punctuation and whitespace, so a refusal - however the
+     * model formats it - can never leak into the rolling transcript and be echoed
+     * by a follow-up question.
+     */
+    /**
+     * Diagnostics only: token/size summary of the prompt, its context block and the
+     * recent history. `com.llamatik`'s LlamaBridge exposes no tokenizer, usage or
+     * truncation report (verified against library-android:1.10.1), so every count is
+     * derived: ~chars / 4, and `truncated` compares that estimate with the preset's
+     * contextLength. `fedTokens` is what the model can actually attend to.
+     */
+    /**
+     * Prompt budget cap for one chunk: keeps at most [maxChars] characters, trimming
+     * only the END of the chunk. Content at or under [maxChars] is returned unchanged
+     * and the start of a chunk is never touched. The cut prefers the last real
+     * sentence terminator (`.`/`!`/`?`) inside the trailing [SENTENCE_LOOKBACK_CHARS]
+     * window, skipping periods that belong to abbreviations or initials; when the
+     * window holds no sentence end it falls back to the last whitespace at or before
+     * [maxChars] so the prompt never ends mid-word, and only hard-cuts at [maxChars]
+     * when the window has no whitespace at all. Trailing whitespace is trimmed. Only
+     * what is sent to the model changes - stored and displayed chunk text is
+     * untouched.
+     */
+    private fun capChunk(content: String, maxChars: Int = MAX_CHUNK_PROMPT_CHARS): String {
+        if (content.length <= maxChars) return content
+        val window = content.substring(0, maxChars)
+        val lookbackStart = (maxChars - SENTENCE_LOOKBACK_CHARS).coerceAtLeast(0)
+        for (index in maxChars - 1 downTo lookbackStart) {
+            val c = window[index]
+            if ((c == '.' || c == '!' || c == '?') && !isAbbreviationDot(window, index)) {
+                return window.substring(0, index + 1).trimEnd()
+            }
+        }
+        // No sentence end inside the lookback window: end at the last whitespace so
+        // the prompt never stops mid-word ("rep" / "oration"), and hard-cut only when
+        // the window has no whitespace at all.
+        val lastWhitespace = window.indexOfLast { it == ' ' || it == '\n' }
+        return if (lastWhitespace < 0) window.trimEnd() else window.substring(0, lastWhitespace).trimEnd()
+    }
+
+    /**
+     * True when the '.' at [dotIndex] in [text] belongs to an abbreviation or an
+     * initial and therefore is not a sentence end. Recognises the usual short forms
+     * (Sec., Art., No., Rs., Sub., Cl., etc., vs., ...) plus dotted initialisms
+     * ("e.g", "i.e", "U.S.A") and single-letter initials ("A."). The short-form list
+     * stays local to this helper so nothing else in the class changes.
+     */
+    private fun isAbbreviationDot(text: String, dotIndex: Int): Boolean {
+        if (dotIndex !in text.indices || text[dotIndex] != '.') return false
+        // Skip a run of dots ("...") so an ellipsis still counts as a sentence end.
+        var tokenEnd = dotIndex
+        while (tokenEnd > 0 && text[tokenEnd - 1] == '.') tokenEnd--
+        var tokenStart = tokenEnd
+        while (tokenStart > 0 &&
+            (text[tokenStart - 1].isLetterOrDigit() || text[tokenStart - 1] == '.')
+        ) {
+            tokenStart--
+        }
+        val token = text.substring(tokenStart, tokenEnd)
+        if (token.isEmpty()) return false
+        // Single-letter initial ("A.") or dotted initialism ("e.g", "U.S.A").
+        if (token.length == 1 && token[0].isLetter()) return true
+        if (token.contains('.')) return true
+        return when (token.lowercase()) {
+            "sec", "sect", "art", "no", "rs", "sub", "cl", "etc", "vs", "e.g", "i.e",
+            "mr", "mrs", "dr", "sr", "jr", "st", "cf", "pp", "vol", "ch", "fig", "para" -> true
+            else -> false
+        }
+    }
+
+    private fun promptTokenSummary(
+        prompt: String?,
+        contextString: String?,
+        historyTurns: List<ChatTurn>,
+        contextLength: Int,
+        maxTokens: Int,
+        truncated: Boolean,
+    ): String {
+        val promptTokens = (prompt?.length ?: 0) / 4
+        val contextTokens = (contextString?.length ?: 0) / 4
+        val historyTokens = historyTurns.sumOf { it.question.length + it.answer.length } / 4
+        val fedTokens = if (truncated) contextLength else promptTokens
+        val promptSource = if (prompt == null) "not-built" else "est"
+        return "promptTokens=$promptTokens($promptSource) historyTokens=$historyTokens(est) " +
+            "contextTokens=$contextTokens(est) maxTokens=$maxTokens contextLength=$contextLength " +
+            "truncated=${if (truncated) "yes" else "no"} fedTokens=$fedTokens(est)"
+    }
+
+    /**
+     * Diagnostics only: explicit code for why a fallback answer was produced, most
+     * actionable cause first - runner error > memory trim > timeout > context
+     * overflow > empty output > model refusal, else [FALLBACK_REASON_NONE].
+     */
+    private fun fallbackReasonCode(
+        stopReason: String,
+        truncated: Boolean,
+        fallbackTriggered: Boolean,
+    ): String = when {
+        !fallbackTriggered -> FALLBACK_REASON_NONE
+        stopReason == LlmEngine.STOP_ERROR -> FALLBACK_REASON_RUNNER_ERROR
+        stopReason == LlmEngine.STOP_MEMORY_TRIM -> FALLBACK_REASON_MEMORY_TRIM
+        stopReason == LlmEngine.STOP_TIMEOUT -> FALLBACK_REASON_TIMEOUT
+        truncated -> FALLBACK_REASON_CONTEXT_OVERFLOW
+        stopReason == LlmEngine.STOP_NO_TOKENS -> FALLBACK_REASON_EMPTY_OUTPUT
+        else -> FALLBACK_REASON_MODEL_REFUSAL
+    }
+
+    private fun isFallbackAnswer(answer: String): Boolean {
+        val normalized = normalizeForFallbackCheck(answer)
+        if (normalized.isEmpty()) return true
+        return normalized == FALLBACK_ANSWER_NORMALIZED ||
+            normalized.startsWith("$FALLBACK_ANSWER_NORMALIZED ") ||
+            (FALLBACK_CORE_NORMALIZED.isNotEmpty() && normalized.contains(FALLBACK_CORE_NORMALIZED))
     }
 }
 

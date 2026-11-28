@@ -1,0 +1,2 @@
+UI hierchary dumped to: /sdcard/ui3.xml
+^C

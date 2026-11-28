@@ -1,0 +1,23 @@
+# Creator Knowledge-Pack Studio — backend dependencies
+# Install with:  pip install -r requirements.txt
+
+# --- Core API -------------------------------------------------------------
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+pydantic>=2.5,<3.0
+
+# --- Optional: document ingestion ----------------------------------------
+# Only needed when INGESTION_COMMAND invokes the in-repo knowledge-DB builder
+# (tools/knowledge_db/build_knowledge_db.py). Uncomment to enable real
+# ingestion of PDF / DOCX / OCR / EPUB sources.
+# pymupdf>=1.19.0
+# python-docx>=1.1.0
+# beautifulsoup4>=4.12.0
+# ebooklib>=0.18
+# pdf2image>=1.16.0
+# pillow>=10.0.0
+# pytesseract>=0.3.10
+# sentence-transformers>=2.2.0
+# numpy>=1.21.0
+# openpyxl>=3.1.0

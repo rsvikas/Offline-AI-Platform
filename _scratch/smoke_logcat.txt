@@ -1,0 +1,524 @@
+--------- beginning of main
+11-04 03:43:22.968  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:22.970  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:22.978 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:22.978 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:22.979 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:22.979  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:23.027  7181  7181 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:am start -n com.offlineai.platform/.MainActivity'
+--------- beginning of system
+11-04 03:43:23.106  1980  3697 W ActivityTaskManager: callingPackage for (uid=2000, pid=10433) has no WPC
+11-04 03:43:23.107  1980  3697 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@4b7c5f51 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 03:43:23.121  1980  3697 V WindowManager: Aborting Transition: 14355
+11-04 03:43:23.122  2849  3661 D KeyguardService: setOccluded(false)
+11-04 03:43:23.122  2849  3661 D WindowManagerOcclusion: #onKeyguardServiceSetOccluded(false)
+11-04 03:43:23.122  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@132f407
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@dcbcaba
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@c05d85d
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@1708143
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@6d63d79
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@dfe7635
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@f5aaaca
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@a93e52c
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@d838bd2
+11-04 03:43:23.123  1980  2528 W AlarmManager: Unrecognized alarm listener com.android.server.usage.AppTimeLimitController$SessionUsageGroup@e0e51f5
+11-04 03:43:23.123  3026  3342 D ImpulseConnection: timeout didn't happen: com.google.android.apps.turbo
+11-04 03:43:23.124  1980  3697 V ActivityTaskManager: TaskLaunchParamsModifier: phase=2 task=Task{31c0cc1 #21223 type=standard A=10550:com.offlineai.platform} activity=ActivityRecord{133400493 u0 com.offlineai.platform/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@2317219 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@2317219 skip-bounds-fullscreen
+11-04 03:43:23.124  1980  3697 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.offlineai.platform/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (com.android.shell) (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+11-04 03:43:23.133  2849  2886 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.offlineai.platform/com.offlineai.platform.MainActivity}, wasVisible=false, displayId=0, pipDisplayLayoutState#displayId=0
+11-04 03:43:23.154  1980  2060 D WindowManager: setClientSurface Surface(name=VRI-com.offlineai.platform/com.offlineai.platform.MainActivity#148185)/@0xd4f2130 for a070b0f com.offlineai.platform/com.offlineai.platform.MainActivity
+11-04 03:43:23.162 10311 10311 I Surface : Creating surface for consumer unnamed-10311-1 with slotExpansion=1 for 64 slots
+11-04 03:43:23.163 10311 10311 I Surface : Creating surface for consumer VRI[MainActivity]#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+11-04 03:43:23.249  2849  2886 V RecentTasksController: Notify recent tasks changed: 1
+11-04 03:43:23.250 29547 29547 D RecentTasksList: invalidateLoadedTasks - previous requestLoadId: -1
+11-04 03:43:24.429  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:24.433  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:24.438  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0xf6 [cntr = 248404]
+11-04 03:43:24.438  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0xf7, rc: 0
+11-04 03:43:24.438  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1042ms previous on for 606ms
+11-04 03:43:24.438  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:24.438  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:24.439  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:24.439  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:24.446 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:24.446 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:24.451 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: cellular-emergency:29.5502 raw data: cellular-emergency:29550.2 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: ShutdownMode:29.5502 raw data: ShutdownMode:29550.2 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5502 raw data: VIRTUAL-SKIN:29550.2 
+11-04 03:43:24.452 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:24.452  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:24.522  7181 10404 W adbd    : timed out while waiting for FUNCTIONFS_BIND, trying again
+11-04 03:43:24.522  7181 10404 I adbd    : UsbFfs: connection terminated: monitor thread finished
+11-04 03:43:24.548  7181  7186 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+11-04 03:43:25.654  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0xf8 [cntr = 248406]
+11-04 03:43:25.654  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:25.654  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0xf9, rc: 0
+11-04 03:43:25.654  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1007ms previous on for 214ms
+11-04 03:43:25.654  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:25.654  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:25.654  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:25.655  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:25.655  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:25.667 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BATTERY-CAPACITY-LEVEL:2 BG-TASKS-THROTTLING-EXP-PROPERTY:0 BG-TASKS-THROTTLING-HINT:0 BG_TASKS_THROTTLING_COUNT:0 BG_TASKS_THROTTLING_LEVEL:3 IS_BG_TASKS_THROTTLING_ACTIVE:0 IS_CHARGING:0 thb_hda:0 
+11-04 03:43:25.674 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: USB-MINUS-CHARGING:-1514 VIRTUAL-USB-UI:0 charging_therm:30726 usb_pwr_therm:29212 
+11-04 03:43:25.674 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: USB-MINUS-CHARGING:-1514 VIRTUAL-USB-THROTTLING:0 usb_pwr_therm:29212 
+11-04 03:43:25.675 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE:29241.1 VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 VIRTUAL-SKIN-CHARGE-SUB-0:28844.6 VIRTUAL-SKIN-CHARGE-SUB-1:29241.1 VIRTUAL-SKIN-CHARGE-SUB-2:29177.5 VIRTUAL-SKIN-CHARGE-SUB-3:28167.8 btmspkr_therm:29301 charging_therm:30726 disp_therm:29145 north_therm:30236 quiet_therm:30080 rfpa_therm:30348 soc_therm:31438 usb_pwr_therm:29212 
+11-04 03:43:25.675 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: VIRTUAL-SKIN:29564.2 VIRTUAL-SKIN-LEGACY:29486.8 VIRTUAL-SKIN-LEGACY-MODEL-DIFF:-98.4824 VIRTUAL-SKIN-LEGACY-SHUTDOWN:0 VIRTUAL-SKIN-MODEL:29585.3 VIRTUAL-SKIN-MODEL-CLAMPED:29585.3 VIRTUAL-SKIN-MODEL-LEGACY-DIFF:98.4824 VIRTUAL-SKIN-MODEL-UPDATED:29564.2 VIRTUAL-SKIN-MODEL-UPPER-CLAMPED:29585.3 VIRTUAL-SKIN-SUB-0:29417.1 VIRTUAL-SKIN-SUB-1:28864.8 VIRTUAL-SKIN-SUB-2:27686.8 VIRTUAL-SKIN-SUB-3:29319.3 VIRTUAL-SKIN-SUB-4:29406.1 VIRTUAL-SKIN-SUB-5:28167.8 VIRTUAL-SKIN-SUB-6:29486.8 VT_LEGACY_WEIGHT:0 VT_MODEL_WEIGHT:1 btmspkr_therm:29301 cellular-emergency:29564.2 charging_therm:30726 disp_therm:29145 north_therm:30236 quiet_therm:30080 rfpa_therm:30348 soc_therm:31438 usb_pwr_therm:29212 
+11-04 03:43:25.675 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 VIRTUAL-SKIN:29564.2 
+11-04 03:43:25.675 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 VIRTUAL-SKIN-SPEAKER-SUB-0:29394.6 btmspkr_therm:29301 charging_therm:30726 disp_therm:29145 north_therm:30236 quiet_therm:30080 rfpa_therm:30348 soc_therm:31438 usb_pwr_therm:29212 
+11-04 03:43:25.676 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: NO_WLC:1 VIRTUAL-SKIN-CHARGE:29241.1 VIRTUAL-SKIN-CHARGE-WIRED:29241.1 WLC_CHECK:1 thb_hda:0 
+11-04 03:43:25.676 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:25.676 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:25.678 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:25.678  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:25.686 19160 26837 I libbinder.IPCThreadState: oneway function results for code 2 on binder at 0x770de4bbc0 will be dropped but finished with status UNKNOWN_TRANSACTION
+11-04 03:43:25.689   530  4073 W libc    : Access denied finding property "suspend.debug.wakestats_log.enabled"
+11-04 03:43:25.692 19160 26837 I libbinder.IPCThreadState: oneway function results for code 2 on binder at 0x770de7ddb0 will be dropped but finished with status UNKNOWN_TRANSACTION
+11-04 03:43:25.697 19160 26837 I libbinder.IPCThreadState: oneway function results for code 2 on binder at 0x770de7f190 will be dropped but finished with status UNKNOWN_TRANSACTION
+11-04 03:43:25.782 10311 10361 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#2) as ready
+11-04 03:43:25.783 10311 10361 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#3) as ready
+11-04 03:43:26.879  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:26.880  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:26.880  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0xfa [cntr = 248408]
+11-04 03:43:26.883  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0xfb, rc: 0
+11-04 03:43:26.883  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1012ms previous on for 211ms
+11-04 03:43:26.883  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:26.883  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:26.883  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:26.883  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:26.891 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:26.891 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:26.893 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:26.894 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:26.894  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:26.987   733  3340 E powerhal-libperfmgr: Error: shouldn't report duration during pause state.
+11-04 03:43:26.989 10311 10311 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+11-04 03:43:27.006 10311 10463 D ProfileInstaller: Installing profile for com.offlineai.platform
+11-04 03:43:27.078  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:27.080  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:27.091 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:27.091 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2411 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29241.1 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: cellular-emergency:29.5642 raw data: cellular-emergency:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: ShutdownMode:29.5642 raw data: ShutdownMode:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.3946 raw data: VIRTUAL-SKIN-SPEAKER:29394.6 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2411 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29241.1 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.5642 raw data: VIRTUAL-SKIN:29564.2 
+11-04 03:43:27.092 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:27.092  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:28.111  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:28.114  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:28.116  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0xfc [cntr = 248410]
+11-04 03:43:28.117  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0xfd, rc: 0
+11-04 03:43:28.117  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 732ms previous on for 500ms
+11-04 03:43:28.117  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:28.117  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:28.117  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:28.117  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:28.127 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BATTERY-CAPACITY-LEVEL:2 BG-TASKS-THROTTLING-EXP-PROPERTY:0 BG-TASKS-THROTTLING-HINT:0 BG_TASKS_THROTTLING_COUNT:0 BG_TASKS_THROTTLING_LEVEL:3 IS_BG_TASKS_THROTTLING_ACTIVE:0 IS_CHARGING:0 thb_hda:0 
+11-04 03:43:28.128 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-UI:0 charging_therm:30770 usb_pwr_therm:29212 
+11-04 03:43:28.128 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-THROTTLING:0 usb_pwr_therm:29212 
+11-04 03:43:28.128 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 VIRTUAL-SKIN-CHARGE-SUB-0:28865.5 VIRTUAL-SKIN-CHARGE-SUB-1:29256.3 VIRTUAL-SKIN-CHARGE-SUB-2:29192.2 VIRTUAL-SKIN-CHARGE-SUB-3:28192.1 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:28.129 32299 32299 I pixel-thermal: VIRTUAL-SKIN-MODEL: model_input: [29301.00 30770.00 29145.00 30258.00 30103.00 30392.00 31483.00 29212.00 ]
+11-04 03:43:28.129 32299 32299 I native  : I0000 00:00:1793744008.129144   32299 thermal_tflite_wrapper.cc:270] ThermalTfliteInvoke
+11-04 03:43:28.129 32299 32299 I pixel-thermal: VIRTUAL-SKIN-MODEL: model_output: [29664.5 ]
+11-04 03:43:28.129 32299 32299 I pixel-thermal: VIRTUAL-SKIN-MODEL: predicted_value: [29664.5 ]
+11-04 03:43:28.129 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: VIRTUAL-SKIN:29604.3 VIRTUAL-SKIN-LEGACY:29500.8 VIRTUAL-SKIN-LEGACY-MODEL-DIFF:-163.744 VIRTUAL-SKIN-LEGACY-SHUTDOWN:0 VIRTUAL-SKIN-MODEL:29664.5 VIRTUAL-SKIN-MODEL-CLAMPED:29664.5 VIRTUAL-SKIN-MODEL-LEGACY-DIFF:163.744 VIRTUAL-SKIN-MODEL-UPDATED:29604.3 VIRTUAL-SKIN-MODEL-UPPER-CLAMPED:29664.5 VIRTUAL-SKIN-SUB-0:29433.8 VIRTUAL-SKIN-SUB-1:28880.9 VIRTUAL-SKIN-SUB-2:27703.5 VIRTUAL-SKIN-SUB-3:29339.5 VIRTUAL-SKIN-SUB-4:29414.2 VIRTUAL-SKIN-SUB-5:28192.1 VIRTUAL-SKIN-SUB-6:29500.8 VT_LEGACY_WEIGHT:0 VT_MODEL_WEIGHT:1 btmspkr_therm:29301 cellular-emergency:29604.3 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:28.129 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 VIRTUAL-SKIN:29604.3 
+11-04 03:43:28.129 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 VIRTUAL-SKIN-SPEAKER-SUB-0:29406.7 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:28.129 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: NO_WLC:1 VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-WIRED:29256.3 WLC_CHECK:1 thb_hda:0 
+11-04 03:43:28.130 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:28.131 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:28.132 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:28.132  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:29.334  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:29.337  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0xfe [cntr = 248412]
+11-04 03:43:29.337  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0xff, rc: 0
+11-04 03:43:29.337  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1017ms previous on for 206ms
+11-04 03:43:29.337  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:29.337  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:29.337  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:29.337  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:29.337  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:29.350 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.350 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.353 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.353  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:29.647  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:29.648  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0x00 [cntr = 248414]
+11-04 03:43:29.648  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0x01, rc: 0
+11-04 03:43:29.648  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 86ms previous on for 226ms
+11-04 03:43:29.648  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:29.648  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:29.648  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:29.648  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:29.649  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:29.661 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.662 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.663 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.664 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:29.664 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: cellular-emergency:29.6043 raw data: cellular-emergency:29604.3 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: ShutdownMode:29.6043 raw data: ShutdownMode:29604.3 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6043 raw data: VIRTUAL-SKIN:29604.3 
+11-04 03:43:29.665 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:29.665  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:29.726  7181 10446 W adbd    : timed out while waiting for FUNCTIONFS_BIND, trying again
+11-04 03:43:29.726  7181 10446 I adbd    : UsbFfs: connection terminated: monitor thread finished
+11-04 03:43:29.744  7181  7186 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+11-04 03:43:29.812 32299 32309 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:30.572  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:30.575  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0x02 [cntr = 248416]
+11-04 03:43:30.575  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:30.575  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0x03, rc: 0
+11-04 03:43:30.575  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 606ms previous on for 318ms
+11-04 03:43:30.575  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:30.575  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:30.575  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:30.575  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:30.587 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BATTERY-CAPACITY-LEVEL:2 BG-TASKS-THROTTLING-EXP-PROPERTY:0 BG-TASKS-THROTTLING-HINT:0 BG_TASKS_THROTTLING_COUNT:0 BG_TASKS_THROTTLING_LEVEL:3 IS_BG_TASKS_THROTTLING_ACTIVE:0 IS_CHARGING:0 thb_hda:0 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-UI:0 charging_therm:30770 usb_pwr_therm:29212 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-THROTTLING:0 usb_pwr_therm:29212 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 VIRTUAL-SKIN-CHARGE-SUB-0:28865.5 VIRTUAL-SKIN-CHARGE-SUB-1:29256.3 VIRTUAL-SKIN-CHARGE-SUB-2:29192.2 VIRTUAL-SKIN-CHARGE-SUB-3:28192.1 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: VIRTUAL-SKIN:29628.4 VIRTUAL-SKIN-LEGACY:29500.8 VIRTUAL-SKIN-LEGACY-MODEL-DIFF:-163.744 VIRTUAL-SKIN-LEGACY-SHUTDOWN:0 VIRTUAL-SKIN-MODEL:29664.5 VIRTUAL-SKIN-MODEL-CLAMPED:29664.5 VIRTUAL-SKIN-MODEL-LEGACY-DIFF:163.744 VIRTUAL-SKIN-MODEL-UPDATED:29628.4 VIRTUAL-SKIN-MODEL-UPPER-CLAMPED:29664.5 VIRTUAL-SKIN-SUB-0:29433.8 VIRTUAL-SKIN-SUB-1:28880.9 VIRTUAL-SKIN-SUB-2:27703.5 VIRTUAL-SKIN-SUB-3:29339.5 VIRTUAL-SKIN-SUB-4:29414.2 VIRTUAL-SKIN-SUB-5:28192.1 VIRTUAL-SKIN-SUB-6:29500.8 VT_LEGACY_WEIGHT:0 VT_MODEL_WEIGHT:1 btmspkr_therm:29301 cellular-emergency:29628.4 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 VIRTUAL-SKIN:29628.4 
+11-04 03:43:30.588 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 VIRTUAL-SKIN-SPEAKER-SUB-0:29406.7 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:30.589 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: NO_WLC:1 VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-WIRED:29256.3 WLC_CHECK:1 thb_hda:0 
+11-04 03:43:30.589 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:30.590 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: cellular-emergency:29628.4 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:30.591 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: cellular-emergency:29628.4 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:30.592 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:30.592  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:30.605   530  4073 W libc    : Access denied finding property "suspend.debug.wakestats_log.enabled"
+11-04 03:43:31.794  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:31.797  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0x04 [cntr = 248418]
+11-04 03:43:31.797  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0x05, rc: 0
+11-04 03:43:31.797  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1017ms previous on for 203ms
+11-04 03:43:31.797  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:31.797  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:31.797  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:31.797  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:31.797  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:31.807 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: cellular-emergency:29628.4 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:31.808 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: cellular-emergency:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: cellular-emergency:29.6284 raw data: cellular-emergency:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: ShutdownMode:29.6284 raw data: ShutdownMode:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6284 raw data: VIRTUAL-SKIN:29628.4 
+11-04 03:43:31.811 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:31.812  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:33.028  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:33.030  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:33.030  1980  2537 D ActivityManager: freezing 30018 com.android.vending:background
+11-04 03:43:33.033  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0x06 [cntr = 248420]
+11-04 03:43:33.033  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0x07, rc: 0
+11-04 03:43:33.033  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 1020ms previous on for 213ms
+11-04 03:43:33.033  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:33.033  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:33.033  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:33.033  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:33.042 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BATTERY-CAPACITY-LEVEL:2 BG-TASKS-THROTTLING-EXP-PROPERTY:0 BG-TASKS-THROTTLING-HINT:0 BG_TASKS_THROTTLING_COUNT:0 BG_TASKS_THROTTLING_LEVEL:3 IS_BG_TASKS_THROTTLING_ACTIVE:0 IS_CHARGING:0 thb_hda:0 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.044 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-UI:0 charging_therm:30770 usb_pwr_therm:29212 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: Power rails total power: 495.16 mW for 60616 ms
+11-04 03:43:33.044 32299 32309 I pixel-thermal: Power rails [S6M_LLDO1: 20.36 mW] [S4M_VDD_CPUCL0: 135.26 mW] [S3M_VDD_CPUCL2: 19.54 mW] [S1M_VDD_MIF: 31.68 mW] [S5M_VDD_INT: 14.58 mW] [S9M_VDD_CPUCL1_M: 3.80 mW] 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: Power rails [S2M_VDD_CPUCL1: 70.53 mW] [VSYS_PWR_CAMERA: 0.42 mW] [VSYS_PWR_DISPLAY: 0.71 mW] [L21S_VDD2L_MEM: 5.84 mW] [S8M_LLDO2: 24.69 mW] [S3S_LLDO1: 39.00 mW] 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: Power rails [VSYS_PWR_RFFE: 0.54 mW] [VSYS_PWR_WLAN_BT: 40.16 mW] [VSYS_PWR_MODEM: 11.70 mW] [L2S_PLL_MIPI_UFS: 18.58 mW] [S4S_VDD2H_MEM: 35.84 mW] [S9S_VDD_AOC: 9.35 mW] 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: Power rails [S2S_VDD_G3D: 0.43 mW] [S1S_VDD_CAM: 1.95 mW] [S7M_VDD_TPU: 0.00 mW] [L22S_UDFPS: 0.76 mW] [S12S_VDD_AUR: 3.99 mW] [S5S_VDDQ_MEM: 5.45 mW] 
+11-04 03:43:33.044 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: USB-MINUS-CHARGING:-1558 VIRTUAL-USB-THROTTLING:0 usb_pwr_therm:29212 
+11-04 03:43:33.044 32299 32309 I pixel-thermal: CDEV log thermal-cpufreq-2 state:0 thermal-cpufreq-0 state:0 gxp-cooling state:0 tpu_cooling state:0 usbc-port state:0 chg_mdis state:0 thermal-cpufreq-1 state:0 thermal-gpufreq-0 state:0 thermal-uclamp-7 state:0 thermal-uclamp-4 state:0 thermal-uclamp-0 state:0 
+11-04 03:43:33.045 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 VIRTUAL-SKIN-CHARGE-SUB-0:28865.5 VIRTUAL-SKIN-CHARGE-SUB-1:29256.3 VIRTUAL-SKIN-CHARGE-SUB-2:29192.2 VIRTUAL-SKIN-CHARGE-SUB-3:28192.1 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: VIRTUAL-SKIN:29642.9 VIRTUAL-SKIN-LEGACY:29500.8 VIRTUAL-SKIN-LEGACY-MODEL-DIFF:-163.744 VIRTUAL-SKIN-LEGACY-SHUTDOWN:0 VIRTUAL-SKIN-MODEL:29664.5 VIRTUAL-SKIN-MODEL-CLAMPED:29664.5 VIRTUAL-SKIN-MODEL-LEGACY-DIFF:163.744 VIRTUAL-SKIN-MODEL-UPDATED:29642.9 VIRTUAL-SKIN-MODEL-UPPER-CLAMPED:29664.5 VIRTUAL-SKIN-SUB-0:29433.8 VIRTUAL-SKIN-SUB-1:28880.9 VIRTUAL-SKIN-SUB-2:27703.5 VIRTUAL-SKIN-SUB-3:29339.5 VIRTUAL-SKIN-SUB-4:29414.2 VIRTUAL-SKIN-SUB-5:28192.1 VIRTUAL-SKIN-SUB-6:29500.8 VT_LEGACY_WEIGHT:0 VT_MODEL_WEIGHT:1 btmspkr_therm:29301 cellular-emergency:29642.9 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 VIRTUAL-SKIN-SPEAKER-SUB-0:29406.7 btmspkr_therm:29301 charging_therm:30770 disp_therm:29145 north_therm:30258 quiet_therm:30103 rfpa_therm:30392 soc_therm:31483 usb_pwr_therm:29212 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: NO_WLC:1 VIRTUAL-SKIN-CHARGE:29256.3 VIRTUAL-SKIN-CHARGE-WIRED:29256.3 WLC_CHECK:1 thb_hda:0 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.046 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: cellular-emergency:29642.9 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:33.047 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: cellular-emergency:29642.9 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.048 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.048  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:33.621  1478  1525 E libPixelUsbOverheat: nrEvents negative skipping
+11-04 03:43:33.621  1726  1726 D AOC     : A3:MSG: controller.cc, 275: CNTRL: cmd ID: 0x00d5, tag: 0x08 [cntr = 248422]
+11-04 03:43:33.621  1980  2554 I AidlSensorManager: aidl_ssvc_poll: spurious wake up, back to work
+11-04 03:43:33.622  1726  1726 I AOC     : MSG: controller.cc, 919: CNTRL: ipc: control, cmd ID: 0x00d5, tag: 0x09, rc: 0
+11-04 03:43:33.622  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 3829: USF: TMD3733: AP Power ON: off for 392ms previous on for 199ms
+11-04 03:43:33.622  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 156: USF: TMD3733: ALS is active, skip initialization. (client count = 1)
+11-04 03:43:33.622  1726  1726 D AOC     : A3:MSG: tmd3733_device.cc, 243: USF: TMD3733: StartSampling(type:2 err:0): client_count P/A+fakeA/F:0/1+1/0
+11-04 03:43:33.622  1726  1726 D AOC     : CHRE: DRAM vote count begins
+11-04 03:43:33.622  1726  1726 D AOC     : CHRE: DRAM vote count ends: 0 ms
+11-04 03:43:33.632 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:33.632 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:33.632 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:33.632 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:33.632 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: cellular-emergency:29642.9 
+11-04 03:43:33.632 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: cellular-emergency:29642.9 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.633 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: BG-TASKS-THROTTLING-HINT:0 raw data: BG-TASKS-THROTTLING-HINT:0 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-USB-UI:0 raw data: VIRTUAL-USB-UI:0 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-USB-THROTTLING:0 raw data: VIRTUAL-USB-THROTTLING:0 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-PERSIST:29.2563 raw data: VIRTUAL-SKIN-CHARGE-PERSIST:29256.3 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: cellular-emergency:29.6429 raw data: cellular-emergency:29642.9 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: ShutdownMode:29.6429 raw data: ShutdownMode:29642.9 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-SKIN-SPEAKER:29.4067 raw data: VIRTUAL-SKIN-SPEAKER:29406.7 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-SKIN-CHARGE-WIRED:29.2563 raw data: VIRTUAL-SKIN-CHARGE-WIRED:29256.3 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: VIRTUAL-SKIN:29.6429 raw data: VIRTUAL-SKIN:29642.9 
+11-04 03:43:33.634 32299 32299 I pixel-thermal: battery:28.7 raw data: battery:28700 
+11-04 03:43:33.634  1478  1525 W libPixelUsbOverheat: usb_pwr_therm:29.212002 
+11-04 03:43:33.648  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:pidof com.offlineai.platform'
+11-04 03:43:33.761  7181  7181 I adbd    : adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '3000''

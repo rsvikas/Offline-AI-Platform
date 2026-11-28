@@ -1,0 +1,9 @@
+=== pipe copy (2GB, be patient) === 
+=== verify internal === 
+total 1973998
+drwx------ 2 u0_a553 u0_a553       3452 2026-11-04 07:14 .
+drwxrwx--x 3 u0_a553 u0_a553       3452 2026-11-04 07:12 ..
+-rw-rw-rw- 1 u0_a553 u0_a553 2019377440 2026-11-04 07:14 Llama-3.2-3B-Instruct-Q4_K_M.gguf
+=== internal magic === 
+GGUF
+=== done === 

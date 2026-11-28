@@ -53,6 +53,7 @@ fun AnswerScreen(
 ) {
     val state by viewModel.responseState.collectAsStateWithLifecycle()
     val draftQuestion by viewModel.draftQuestion.collectAsStateWithLifecycle()
+    val manifest by viewModel.packManifest.collectAsStateWithLifecycle()
     var showContext by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
@@ -84,8 +85,8 @@ fun AnswerScreen(
     }
 
     val statusMessages = listOf(
-        "Searching local legal documents...",
-        "Reading relevant statutory sections...",
+        "Searching your documents...",
+        "Reading relevant sections...",
         "Drafting answer on device..."
     )
 
@@ -111,7 +112,7 @@ fun AnswerScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Legal AI Assistant",
+                    text = manifest.displayName,
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
@@ -127,11 +128,24 @@ fun AnswerScreen(
             ) {
                 when (val s = state) {
                     is LlmViewModel.ResponseState.Idle -> {
-                        Text(
-                            text = "Ask a question about your documents.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (manifest.sampleQuestions.isEmpty()) {
+                            Text(
+                                text = "Ask a question about your documents.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Text(
+                                text = "Try a sample question:",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            manifest.sampleQuestions.forEach { sample ->
+                                TextButton(onClick = { viewModel.send(sample) }) {
+                                    Text(sample)
+                                }
+                            }
+                        }
                     }
 
                     is LlmViewModel.ResponseState.Downloading -> {

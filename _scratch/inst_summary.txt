@@ -1,0 +1,3 @@
+Installed on 1 device.
+BUILD SUCCESSFUL in 42s
+EXITCODE=0 

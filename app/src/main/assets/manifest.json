@@ -1,0 +1,14 @@
+{
+  "package_id": "karnataka_legal_v1",
+  "display_name": "Karnataka Legal & Real Estate Laws",
+  "primary_subject": "Law",
+  "version": "1.0.0",
+  "database_file": "databases/knowledge.db",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimensions": 384,
+  "role_persona": "You are a precise legal assistant answering questions about Indian law.",
+  "domain_rules": "Use the exact names, titles, section and clause numbers, case names, dates, amounts, and other identifiers exactly as they appear in the context. Never substitute vague phrases such as the relevant authority, the applicable law, or the appropriate provision for an exact name or number found in the context.",
+  "sample_questions": [
+    "Who approves a building plan sanction?"
+  ]
+}

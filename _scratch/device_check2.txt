@@ -1,0 +1,23 @@
+=== uninstall === 
+Success
+=== install === 
+Performing Streamed Install
+Success
+=== wakeup+unlock === 
+=== am start === 
+Starting: Intent { cmp=com.offlineai.platform/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.offlineai.platform/.MainActivity
+WaitTime: 3009
+Complete
+=== pidof === 
+21395
+=== model dir === 
+total 1973998
+drwxrws--- 2 u0_a553 ext_data_rw       3452 2026-11-04 07:12 .
+drwxrws--- 3 u0_a553 ext_data_rw       3452 2026-11-04 07:12 ..
+-rw-rw---- 1 u0_a93  ext_data_rw 2019377440 2026-11-04 07:12 Llama-3.2-3B-Instruct-Q4_K_M.gguf
+none
+=== logcat === 
+=== done === 

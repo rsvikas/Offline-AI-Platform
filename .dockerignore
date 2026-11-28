@@ -1,0 +1,14 @@
+# Build-context pruning for creator-portal/Dockerfile
+# (the context is the repository root so the knowledge-DB builder ships too).
+.git
+.gradle
+.idea
+.kotlin
+**/build/
+_scratch/
+pdf_source/
+docs/
+creator-portal/backend/.venv/
+creator-portal/backend/data/
+creator-portal/backend/tests/
+*.log

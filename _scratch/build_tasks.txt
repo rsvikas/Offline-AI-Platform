@@ -1,0 +1,25 @@
+> Task :core:database:compileDebugLibraryResources UP-TO-DATE
+> Task :core:model-manager:compileDebugLibraryResources UP-TO-DATE
+> Task :core:telemetry:compileDebugLibraryResources UP-TO-DATE
+> Task :core:document-engine:compileDebugLibraryResources UP-TO-DATE
+> Task :core:document-engine:compileDebugShaders NO-SOURCE
+> Task :core:database:kspDebugKotlin UP-TO-DATE
+> Task :core:telemetry:kspDebugKotlin UP-TO-DATE
+> Task :core:model-manager:kspDebugKotlin UP-TO-DATE
+> Task :core:database:compileDebugKotlin UP-TO-DATE
+> Task :core:telemetry:compileDebugKotlin UP-TO-DATE
+> Task :core:model-manager:compileDebugKotlin UP-TO-DATE
+> Task :core:database:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:database:compileDebugShaders NO-SOURCE
+> Task :core:telemetry:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:model-manager:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:telemetry:compileDebugShaders NO-SOURCE
+> Task :core:model-manager:compileDebugShaders NO-SOURCE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :core:document-engine:kspDebugKotlin UP-TO-DATE
+> Task :core:document-engine:compileDebugKotlin UP-TO-DATE
+> Task :core:document-engine:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac
+> Task :app:assembleDebug

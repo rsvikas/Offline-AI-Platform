@@ -1,0 +1,3 @@
+Sample legal document content with sections like Section 3(a) and Section 5.
+Another document with contractual obligations and clause 2.5.
+This demonstrates how the FTS5 search would work with real legal text.

@@ -1,0 +1,7 @@
+total 11664
+-rw-rw---- 1 u0_a550 u0_a550_cache 11751424 2026-11-04 03:22 knowledge.db
+-rw------- 1 u0_a550 u0_a550          32768 2026-11-04 03:22 knowledge.db-shm
+-rw------- 1 u0_a550 u0_a550          41232 2026-11-04 03:22 knowledge.db-wal
+-rw------- 1 u0_a550 u0_a550           4096 1970-01-21 23:45 offline-ai-database
+-rw------- 1 u0_a550 u0_a550          32768 1970-01-21 23:45 offline-ai-database-shm
+-rw------- 1 u0_a550 u0_a550          65952 1970-01-21 23:45 offline-ai-database-wal

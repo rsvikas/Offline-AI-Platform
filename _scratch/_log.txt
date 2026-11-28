@@ -1,0 +1,4 @@
+﻿79763a2 Fix negative IDF scoring in searchKeywords, preserve RRF order, and contextualize pronoun follow-up retrieval
+1a70f64 Add Room MIGRATION_2_3 so pre-packaged v2 knowledge.db retains 4275 chunks and embeddings
+eda10a1 Restore 5-chunk full context and 10-rule legal RAG prompt in LlmViewModel
+c5e42ea Baseline compiling debug APK (DocumentRepository, LlmViewModel, AnswerScreen fixed)

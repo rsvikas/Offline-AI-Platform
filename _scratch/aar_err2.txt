@@ -1,0 +1,14 @@
+   > An issue was found when checking AAR metadata:
+     
+       1.  Dependency 'com.llamatik:core-android:2.0.0' requires libraries and applications that
+           depend on it to compile against version 37 or later of the
+           Android APIs.
+     
+           :app is currently compiled against android-34.
+     
+           Also, the maximum recommended compile SDK version for Android Gradle
+           plugin 8.2.0 is 34.
+     
+           Recommended action: Update this project's version of the Android Gradle
+           plugin to one that supports 37, then update this project to use
+           compileSdk of at least 37.

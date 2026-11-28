@@ -1,0 +1,5 @@
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac
+> Task :app:assembleDebug

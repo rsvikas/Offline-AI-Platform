@@ -2,29 +2,35 @@ package com.offlineai.platform.core.modelmanager
 
 import android.app.ActivityManager
 import android.app.DownloadManager
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.net.Uri
 import android.util.Log
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 /**
- * Owns local LLM model selection and downloading.
+ * Owns local LLM model selection, downloading and the native-model lifetime hint.
  *
- *  - Reads device RAM via ActivityManager and picks a GGUF model:
- *      RAM >= 6 GB -> Llama-3.2-3B-Instruct-Q4_K_M.gguf   (~1.9 GB)
- *      RAM <  6 GB -> Phi-3-mini-4k-instruct-q4.gguf      (~2.2 GB)
+ *  - Resolves the active [LlamaPreset] from device RAM via [LlamaPresets]: five
+ *    tiers (4/6/8/12/16 GB) with a verified default model, curated alternatives
+ *    and the context/thread/token budget for that tier. Devices below 4 GB total
+ *    RAM get no preset and stay on the retrieval-only Search & Cite path.
  *  - Downloads with Android's DownloadManager (Wi-Fi only). DownloadManager
  *    cannot write to internal filesDir, so it stages the file in the app's
  *    PRIVATE external storage (Android/data/<pkg>/files/models/) and the
  *    finished file is copied into filesDir/models/ - the location required.
  *  - Survives process death: the download id + model name are persisted in
  *    SharedPreferences and progress resumes from DownloadManager.
+ *  - Forwards system memory-trim callbacks to the inference engine, the only
+ *    component that can release the native model (`LlamaBridge.shutdown()`).
  */
 class ModelManager @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
+) : ComponentCallbacks2 {
     data class ModelSpec(val fileName: String, val url: String)
 
     sealed interface DownloadState {
@@ -34,40 +40,113 @@ class ModelManager @Inject constructor(
         data object Idle : DownloadState
     }
 
+    /** Memory-trim forwarder; the inference engine registers the unload callback. */
+    fun interface OnMemoryTrim {
+        fun onTrimMemory(level: Int)
+    }
+
     companion object {
         private const val TAG = "ModelManager"
+        private const val DIAG = "DiagLog"
         private const val PREFS = "llm_model_prefs"
         private const val KEY_DOWNLOAD_ID = "download_id"
         private const val KEY_MODEL_FILE = "model_file"
         private const val MODEL_SUBDIR = "models"
-        private const val MIN_RAM_FOR_3B = 6L * 1024 * 1024 * 1024 // 6 GB
 
-        // Public GGUF mirrors on Hugging Face (file paths verified via HF API)
-        private const val LLAMA_3_2_3B_URL =
-            "https://huggingface.co/lmstudio-community/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
-        private const val PHI_3_MINI_URL =
-            "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf/resolve/main/Phi-3-mini-4k-instruct-q4.gguf"
+        /**
+         * One registration and one listener per process. Hilt may hand out several
+         * ModelManager instances (the class is not @Singleton), so this state cannot
+         * live on the instance without registering duplicate callbacks.
+         */
+        private val trimCallbackRegistered = AtomicBoolean(false)
+
+        @Volatile
+        private var trimListener: OnMemoryTrim? = null
+    }
+
+    init {
+        // The application context outlives every ModelManager instance, so the
+        // callback is never unregistered; only the first instance registers it.
+        if (trimCallbackRegistered.compareAndSet(false, true)) {
+            context.applicationContext.registerComponentCallbacks(this)
+        }
+    }
+
+    /**
+     * Registers the component that owns the native model. Called by the inference
+     * engine; a later registration replaces the earlier one.
+     */
+    fun setMemoryTrimListener(listener: OnMemoryTrim?) {
+        trimListener = listener
     }
 
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val downloadManager =
         context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
-    /** RAM tiering via ActivityManager. totalMem is the stable metric here. */
-    fun selectModel(): ModelSpec {
+    /** Current device memory snapshot (total RAM is the stable tiering metric). */
+    private fun readMemory(): ActivityManager.MemoryInfo {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val info = ActivityManager.MemoryInfo()
         am.getMemoryInfo(info)
-        val totalGb = info.totalMem / (1024.0 * 1024.0 * 1024.0)
-        val availGb = info.availMem / (1024.0 * 1024.0 * 1024.0)
-        val spec = if (info.totalMem >= MIN_RAM_FOR_3B) {
-            ModelSpec("Llama-3.2-3B-Instruct-Q4_K_M.gguf", LLAMA_3_2_3B_URL)
+        return info
+    }
+
+    /**
+     * The active preset for this device, resolved from total/available RAM, or null
+     * when the device cannot run an LLM at all (< 4 GB total -> Search & Cite only).
+     */
+    fun selectPreset(): LlamaPreset? {
+        val info = readMemory()
+        val preset = LlamaPresets.forTotalRam(info.totalMem, info.availMem)
+        Log.i(
+            TAG,
+            "device RAM: total=%.1f GB, avail=%.1f GB -> tier=%s".format(
+                info.totalMem / (1024.0 * 1024.0 * 1024.0),
+                info.availMem / (1024.0 * 1024.0 * 1024.0),
+                preset?.tier ?: "none (retrieval only)"
+            )
+        )
+        if (preset == null) {
+            Log.d(DIAG, "preset none - total RAM below 4 GB, retrieval-only Search & Cite")
         } else {
-            ModelSpec("Phi-3-mini-4k-instruct-q4.gguf", PHI_3_MINI_URL)
+            val runtime = preset.runtime
+            val sampler = preset.defaultModel.sampler
+            Log.d(
+                DIAG,
+                "preset tier=${preset.tier} model=${preset.defaultModel.fileName} quant=${preset.defaultModel.quantization} sizeMb=${preset.defaultModel.approxSizeMb}"
+            )
+            Log.d(
+                DIAG,
+                "preset runtime contextLength=${runtime.contextLength} batchSize=${runtime.batchSize} numThreads=${runtime.numThreads} maxTokens=${runtime.maxTokens} useMmap=${runtime.useMmap} flashAttention=${runtime.flashAttention} gpuLayers=${runtime.gpuLayers}"
+            )
+            Log.d(
+                DIAG,
+                "preset sampler temperature=${sampler.temperature} topP=${sampler.topP} topK=${sampler.topK} repeatPenalty=${sampler.repeatPenalty}"
+            )
         }
-        Log.i(TAG, ("device RAM: total=%.1f GB, avail=%.1f GB -> selected " + spec.fileName)
-            .format(totalGb, availGb))
-        return spec
+        return preset
+    }
+
+    /** True when this device has enough RAM to download and run an LLM. */
+    fun isLlmSupported(): Boolean = selectPreset() != null
+
+    /**
+     * The default model of the active tier, as a download spec.
+     *
+     * Falls back to the smallest tier's model when the device is under 4 GB: such
+     * devices never download ([ensureDownloadEnqueued] returns Idle), so the value
+     * is only logged and never fetched.
+     */
+    fun selectModel(): ModelSpec {
+        val preset = selectPreset() ?: LlamaPresets.TIER_4GB
+        val model = preset.defaultModel
+        Log.i(
+            TAG,
+            "tier=${preset.tier} -> model ${model.fileName} " +
+                "(${model.quantization}, ~${model.approxSizeMb} MB)"
+        )
+        return ModelSpec(model.fileName, model.url)
     }
 /** Final model location: filesDir/models/<fileName> (as required). */
     fun getFinalModelDir(): File = File(context.filesDir, MODEL_SUBDIR).apply { mkdirs() }
@@ -90,6 +169,16 @@ class ModelManager @Inject constructor(
                 Log.i(TAG, "model already present: ${final.absolutePath}")
                 return DownloadState.Ready
             }
+        }
+
+        // Under 4 GB total RAM: never download a model - stay retrieval-only.
+        if (selectPreset() == null) {
+            Log.w(
+                TAG,
+                "device RAM below ${LlamaPresets.MIN_RAM_FOR_LLM_BYTES / (1024 * 1024 * 1024)} GB " +
+                    "- staying on retrieval-only Search & Cite"
+            )
+            return DownloadState.Idle
         }
 
         val spec = selectModel()
@@ -167,5 +256,24 @@ class ModelManager @Inject constructor(
         val fileName = prefs.getString(KEY_MODEL_FILE, null) ?: return null
         val file = File(getFinalModelDir(), fileName)
         return if (file.exists() && file.length() > 0L) file else null
+    }
+
+    // ------------- ComponentCallbacks2: memory-trim forwarding -------------
+
+    /**
+     * Forwards every trim level verbatim. The engine decides which levels mean
+     * "release the model" (background / critical) because it owns the native handle.
+     */
+    override fun onTrimMemory(level: Int) {
+        trimListener?.onTrimMemory(level)
+    }
+
+    /** Last-resort signal - the process is about to be killed: free the model now. */
+    override fun onLowMemory() {
+        trimListener?.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        // No-op: a configuration change never affects the loaded model.
     }
 }

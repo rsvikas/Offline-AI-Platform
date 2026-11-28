@@ -15,10 +15,10 @@ interface TelemetryDao {
     suspend fun insertEvent(event: TelemetryEvent)
     
     @Query("DELETE FROM telemetry_events WHERE id IN (SELECT id FROM telemetry_events ORDER BY timestamp ASC LIMIT :limit)")
-    suspend fun deleteOldEvents(limit: Int)
-    
-    @Query("DELETE FROM telemetry_events")
-    suspend fun clearAllEvents()
+	suspend fun deleteOldEvents(limit: Int): Int
+
+	@Query("DELETE FROM telemetry_events")
+	suspend fun clearAllEvents(): Int
     
     @Query("SELECT COUNT(*) FROM telemetry_events")
     suspend fun getEventCount(): Int

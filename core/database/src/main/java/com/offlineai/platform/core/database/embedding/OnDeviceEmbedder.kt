@@ -4,6 +4,7 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.nio.LongBuffer
@@ -27,6 +28,7 @@ class OnDeviceEmbedder @Inject constructor(
 ) {
     companion object {
         private const val TAG = "OnDeviceEmbedder"
+        private const val DIAG = "DiagLog"
         private const val MODEL_ASSET = "models/model.onnx"
         private const val VOCAB_ASSET = "models/vocab.txt"
         private const val MAX_SEQ_LEN = 256 // sentence-transformers max_seq_length for MiniLM-L6
@@ -48,9 +50,16 @@ class OnDeviceEmbedder @Inject constructor(
      * inference fails — callers must treat null as "semantic search unavailable".
      */
     fun embed(text: String): FloatArray? {
-        val ortSession = ensureLoaded() ?: return null
+        val diagStart = SystemClock.elapsedRealtime()
+        val ortSession = ensureLoaded()
+        val diagAfterLoad = SystemClock.elapsedRealtime()
+        if (ortSession == null) {
+            Log.d(DIAG, "embed[skip] model/vocab unavailable (chars=${text.length})")
+            return null
+        }
         val wordPieceTokenizer = tokenizer ?: return null
         val encoding = wordPieceTokenizer.encode(text)
+        val diagAfterTokenize = SystemClock.elapsedRealtime()
         val vector = try {
             val env = OrtEnvironment.getEnvironment()
             val shape = longArrayOf(1, encoding.inputIds.size.toLong())
@@ -74,10 +83,23 @@ class OnDeviceEmbedder @Inject constructor(
             }
         } catch (t: Throwable) {
             Log.w(TAG, "embedding failed: ${t.javaClass.simpleName}: ${t.message}")
+            Log.d(
+                DIAG,
+                "embed[result] failed chars=${text.length} tokens=${encoding.inputIds.size} total=${SystemClock.elapsedRealtime() - diagStart}ms"
+            )
             null
         }
         if (vector != null) {
+            val diagDone = SystemClock.elapsedRealtime()
             Log.i(TAG, "embedded ${encoding.inputIds.size} tokens -> ${vector.size}-dim vector")
+            Log.d(
+                DIAG,
+                "embed[stage] load=${diagAfterLoad - diagStart}ms tokenize=${diagAfterTokenize - diagAfterLoad}ms inference=${diagDone - diagAfterTokenize}ms total=${diagDone - diagStart}ms"
+            )
+            Log.d(
+                DIAG,
+                "embed[result] chars=${text.length} tokens=${encoding.inputIds.size} dims=${vector.size} unavailable=false"
+            )
         }
         return vector
     }
@@ -94,15 +116,18 @@ class OnDeviceEmbedder @Inject constructor(
         ortSession.run(inputs).use { result ->
             val outputName = ortSession.outputNames.firstOrNull() ?: return null
             val value = result.get(0).value ?: return null
+            val outerArray = value as? Array<Any>
+            val firstElement = outerArray?.firstOrNull()
+            val innerArray = firstElement as? Array<Any>
             return when {
                 // token-level output [batch][seq][hidden] -> masked mean pooling + normalize
-                value is Array<*> && value.firstOrNull() is Array<*> -> {
+                outerArray != null && innerArray != null -> {
                     @Suppress("UNCHECKED_CAST")
                     val tokenVectors = value as Array<Array<FloatArray>>
                     meanPool(tokenVectors[0], attentionMask)
                 }
                 // sentence-level output [batch][hidden] -> normalize only
-                value is Array<*> && value.firstOrNull() is FloatArray -> {
+                outerArray != null && firstElement is FloatArray -> {
                     @Suppress("UNCHECKED_CAST")
                     val pooled = value as Array<FloatArray>
                     normalize(pooled[0])
@@ -170,3 +195,4 @@ class OnDeviceEmbedder @Inject constructor(
         }
     }
 }
+

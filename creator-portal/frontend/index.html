@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator Knowledge-Pack Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <div>
+        <h1>Creator Knowledge-Pack Studio</h1>
+        <p class="subtitle">Upload documents → build a knowledge pack → download the outputs.</p>
+      </div>
+    </div>
+
+    <div class="api-config">
+      <label for="apiBase">Backend URL</label>
+      <input id="apiBase" type="url" spellcheck="false" autocomplete="off"
+             placeholder="http://127.0.0.1:8000" />
+      <button id="saveApi" type="button" class="ghost">Save</button>
+      <span id="healthBadge" class="badge badge-unknown">checking…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============================ LEFT: form ============================ -->
+    <section class="card" aria-labelledby="formHeading">
+      <h2 id="formHeading"><span class="num">1</span> New build job</h2>
+
+      <form id="jobForm" novalidate>
+        <fieldset>
+          <legend>Documents <span class="hint">(required — at least one)</span></legend>
+
+          <div id="dropZone" class="dropzone">
+            <input id="files" name="files" type="file" multiple
+                   accept=".pdf,.docx,.txt,.md,.html,.htm,.csv,.json,.xlsx,.epub" />
+            <p>Drag &amp; drop files here, or <span class="link">browse</span>.</p>
+            <p class="hint">Allowed: pdf, docx, txt, md, html, csv, json, xlsx, epub</p>
+          </div>
+          <ul id="fileList" class="file-list"></ul>
+        </fieldset>
+
+        <fieldset>
+          <legend>Manifest fields <span class="hint">(optional — sensible defaults are applied)</span></legend>
+
+          <div class="grid">
+            <label>Package ID
+              <input name="package_id" placeholder="handbook_v1" autocomplete="off" />
+            </label>
+            <label>Display name
+              <input name="display_name" placeholder="Team Handbook" autocomplete="off" />
+            </label>
+            <label>Primary subject
+              <input name="primary_subject" placeholder="HR" autocomplete="off" />
+            </label>
+            <label>Version
+              <input name="version" placeholder="1.0.0" autocomplete="off" />
+            </label>
+          </div>
+
+          <label class="block">Role persona
+            <textarea name="role_persona" rows="2"
+                      placeholder="You are a precise assistant that answers using the uploaded documents."></textarea>
+          </label>
+
+          <label class="block">Domain rules
+            <textarea name="domain_rules" rows="2"
+                      placeholder="Prefer the exact wording used in the context and never invent citations."></textarea>
+          </label>
+
+          <label class="block">Sample questions <span class="hint">(one per line)</span>
+            <textarea name="sample_questions" rows="3"
+                      placeholder="How do I request leave?&#10;Who approves a building plan sanction?"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="actions">
+          <button id="submitBtn" type="submit" class="primary">Build knowledge pack</button>
+          <button id="resetBtn" type="reset" class="ghost">Reset form</button>
+        </div>
+        <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- =========================== RIGHT: status ========================== -->
+    <section class="card" aria-labelledby="statusHeading">
+      <h2 id="statusHeading"><span class="num">2</span> Job status</h2>
+
+      <p id="jobIdLine" class="job-id">No job submitted yet.</p>
+
+      <div class="progress-wrap">
+        <div class="progress"><div id="progressBar" class="progress-bar" style="width: 0%"></div></div>
+        <div class="progress-meta">
+          <span id="statusBadge" class="badge badge-idle">idle</span>
+          <span id="stepText" class="step">step: —</span>
+          <span id="progressText" class="progress-text">0%</span>
+        </div>
+      </div>
+
+      <div id="errorBox" class="error-box" hidden></div>
+
+      <h3>Outputs</h3>
+      <div id="outputs" class="outputs"><p class="muted">No outputs yet.</p></div>
+
+      <h3>Manifest preview</h3>
+      <pre id="manifestPreview" class="manifest muted">—</pre>
+
+      <h3>
+        Logs
+        <button id="refreshBtn" type="button" class="ghost small" title="Fetch the latest status now">Refresh</button>
+      </h3>
+      <pre id="logs" class="logs" aria-live="polite">Waiting for a job…</pre>
+    </section>
+  </main>
+
+  <!-- =========================== RECENT JOBS ============================= -->
+  <section class="card wide" aria-labelledby="recentHeading">
+    <h2 id="recentHeading">Recent jobs</h2>
+    <div class="table-scroll">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>Job</th><th>Package</th><th>Status</th><th>Step</th><th>Updated</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="recentJobs">
+          <tr><td colspan="6" class="muted">No jobs yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Local prototype — documents and outputs stay on this machine.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

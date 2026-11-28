@@ -1,0 +1,5 @@
+probe start 
+1.7.2 -> minCompileSdk=36
+1.6.1 -> minCompileSdk=36
+1.0.0 -> minCompileSdk=36
+DONE 

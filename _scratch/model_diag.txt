@@ -1,0 +1,14 @@
+=== md5 staged === 
+12e42d75393f59a885707b33c24d6906  /sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+=== md5 internal === 
+7186cddbba8022d28c7f27e10986f3f3  files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+=== llama logs around load === 
+11-04 07:13:28.132  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:head -c 4 /sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf; echo'
+11-04 07:13:28.482  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:run-as com.offlineai.platform cp /sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+11-04 07:14:02.604  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:cat '/sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf' | run-as com.offlineai.platform sh -c 'cat > files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf''
+11-04 07:14:03.268 21395 21506 D nativeloader: Load /data/app/~~O3bVYAS2dh4Tf44cvtVu8w==/com.offlineai.platform-989U7zmJx5lvROVJBg_joA==/base.apk!/lib/arm64-v8a/libllama_jni.so using class loader ns clns-9 (caller=/data/app/~~O3bVYAS2dh4Tf44cvtVu8w==/com.offlineai.platform-989U7zmJx5lvROVJBg_joA==/base.apk!classes19.dex): ok
+11-04 07:14:04.223 21395 21506 E LlmEngine: inference failed: IllegalStateException: llama.cpp could not load /data/user/0/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+11-04 07:14:16.736  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:run-as com.offlineai.platform sh -c 'head -c 4 files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf; echo''
+11-04 07:15:17.734  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:md5sum /sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+11-04 07:15:22.873  7181  7181 I adbd    : adbd service requested 'shell,v2,raw:run-as com.offlineai.platform md5sum files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+=== done === 

@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.hilt)
     // Add baseline profile plugin for app module
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -55,9 +56,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.3"
     }
     packaging {
         resources {
