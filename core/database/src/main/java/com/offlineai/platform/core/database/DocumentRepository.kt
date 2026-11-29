@@ -41,10 +41,20 @@ class DocumentRepositoryImpl @Inject constructor(
 
     private companion object {
         const val MIN_TERM_LENGTH = 4
-        const val MAX_QUERY_TERMS = 8
+        /**
+         * Distinct query terms entering the FTS MATCH expression. Kept generous so
+         * that synonym expansions appended after the original question still reach
+         * the keyword branch instead of being truncated away.
+         */
+        const val MAX_QUERY_TERMS = 16
         const val CANDIDATE_LIMIT = 600
+        /** Per-branch candidate window entering hybrid RRF fusion (keyword + vector). */
+        const val HYBRID_CANDIDATE_LIMIT = 100
         const val MIN_SCORE = 1f
-        const val MAX_CHUNKS_PER_DOCUMENT = 4
+        const val MAX_CHUNKS_PER_DOCUMENT = 2
+        /** Per-document cap for the document owning the top-ranked passage. */
+        const val MAX_CHUNKS_TOP_DOCUMENT = 3
+
         const val MAX_CONTEXT_CHUNKS = 5
         const val MAX_CHUNKS_PER_PAGE = 1
 
@@ -163,20 +173,31 @@ class DocumentRepositoryImpl @Inject constructor(
 
     /**
      * Walks [ranked] in score order and keeps at most [MAX_CHUNKS_PER_PAGE] chunk
-     * per (documentName, pageNumber) and at most [MAX_CHUNKS_PER_DOCUMENT] per
-     * document, so one long page or one repetitive document cannot fill the whole
-     * context window. The relative order of the kept chunks is unchanged.
+     * per (documentName, pageNumber). The document owning the top-ranked passage
+     * may contribute up to [MAX_CHUNKS_TOP_DOCUMENT] chunks; every other document
+     * is capped at [MAX_CHUNKS_PER_DOCUMENT]. This keeps the most relevant document
+     * in the context while stopping one long page or one repetitive document from
+     * filling the whole context window. The relative order of the kept chunks is
+     * unchanged.
      */
     private fun selectDiverse(ranked: List<DocumentChunk>, limit: Int): List<DocumentChunk> {
         if (limit <= 0) return emptyList()
         val pageCounts = mutableMapOf<Pair<String, Int>, Int>()
         val docCounts = mutableMapOf<String, Int>()
+        // The document owning the top-ranked passage gets the larger cap, so the
+        // single most relevant document can contribute enough context to answer.
+        val topDocument = ranked.firstOrNull()?.documentName
         val selected = ArrayList<DocumentChunk>(minOf(limit, ranked.size))
         for (chunk in ranked) {
             if (selected.size >= limit) break
             val pageKey = chunk.documentName to chunk.pageNumber
             if (pageCounts.getOrDefault(pageKey, 0) >= MAX_CHUNKS_PER_PAGE) continue
-            if (docCounts.getOrDefault(chunk.documentName, 0) >= MAX_CHUNKS_PER_DOCUMENT) continue
+            val docCap = if (chunk.documentName == topDocument) {
+                MAX_CHUNKS_TOP_DOCUMENT
+            } else {
+                MAX_CHUNKS_PER_DOCUMENT
+            }
+            if (docCounts.getOrDefault(chunk.documentName, 0) >= docCap) continue
             pageCounts[pageKey] = pageCounts.getOrDefault(pageKey, 0) + 1
             docCounts[chunk.documentName] = docCounts.getOrDefault(chunk.documentName, 0) + 1
             selected.add(chunk)
@@ -312,7 +333,20 @@ class DocumentRepositoryImpl @Inject constructor(
         return weightedDistinct * 100 + minOf(occurrences, 99)
     }
 
-    override suspend fun searchKeywords(query: String, limit: Int): List<DocumentChunk> {
+    override suspend fun searchKeywords(query: String, limit: Int): List<DocumentChunk> =
+        searchKeywordsInternal(query, limit, diversify = true)
+
+    /**
+     * Shared keyword ranking used by both [searchKeywords] and [searchHybrid].
+     * With [diversify] = true the list is thinned by [selectDiverse] (standalone
+     * keyword search); with false the top-[limit] candidates are returned unchanged
+     * so every ranked hit can contribute to hybrid RRF fusion.
+     */
+    private suspend fun searchKeywordsInternal(
+        query: String,
+        limit: Int,
+        diversify: Boolean
+    ): List<DocumentChunk> {
         return withContext(ioDispatcher) {
             val diagStart = SystemClock.elapsedRealtime()
             val terms = extractTerms(query)
@@ -371,7 +405,7 @@ class DocumentRepositoryImpl @Inject constructor(
                         .thenBy { it.first.content.length }
                 )
                 .map { it.first.toDocumentChunk() }
-                .let { selectDiverse(it, limit) }
+                .let { ranked -> if (diversify) selectDiverse(ranked, limit) else ranked.take(limit) }
             val diagDone = SystemClock.elapsedRealtime()
             if (numbers.isNotEmpty()) {
                 Log.d(
@@ -452,10 +486,16 @@ class DocumentRepositoryImpl @Inject constructor(
             val trimmedQuery = query.trim()
             if (trimmedQuery.isBlank()) return@withContext emptyList()
 
-            // 1. Run keyword and vector searches independently
-            val keywordResults = searchKeywords(trimmedQuery, limit * 3)
+            // 1. Run keyword and vector searches independently. Each branch feeds a
+            //    wide candidate window (HYBRID_CANDIDATE_LIMIT) into fusion so the two
+            //    ranked lists can overlap instead of forming disjoint score tiers.
+            val keywordResults = searchKeywordsInternal(
+                trimmedQuery,
+                HYBRID_CANDIDATE_LIMIT,
+                diversify = false
+            )
             val diagAfterKeyword = SystemClock.elapsedRealtime()
-            val vectorResults = searchSemantic(trimmedQuery, limit * 3)
+            val vectorResults = searchSemantic(trimmedQuery, HYBRID_CANDIDATE_LIMIT)
 
             val diagAfterVector = SystemClock.elapsedRealtime()
             // 2. Weighted Reciprocal Rank Fusion (RRF)
@@ -469,6 +509,12 @@ class DocumentRepositoryImpl @Inject constructor(
             vectorResults.forEachIndexed { index, chunk ->
                 scores[chunk] = scores.getOrDefault(chunk, 0f) + VECTOR_WEIGHT / (k + index + 1)
             }
+
+            // Fusion diagnostic: total unique fused candidates and how many appear in
+            // both ranked lists. Overlap drives additive RRF and breaks score tiers.
+            val keywordIds = keywordResults.mapTo(mutableSetOf()) { it.id }
+            val overlap = vectorResults.count { it.id in keywordIds }
+            Log.d(DIAG, "fused=${scores.size} overlap=$overlap")
 
             // 3. Re-rank the fused list for numeric references, then apply per-page
             //    and per-document diversity while keeping the score order intact.
@@ -514,6 +560,7 @@ class DocumentRepositoryImpl @Inject constructor(
                 )
             }
             val selected = selectDiverse(ranked, limit)
+            Log.d(DIAG, "gen[diversity] docCap=3(top)/2(others) pageCap=1")
             val diagDone = SystemClock.elapsedRealtime()
             Log.d(
                 DIAG,
