@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "titles": {},
+  "bodyTerms": {},
+  "concepts": [],
+  "synonyms": [
+    {
+      "term": "sanction",
+      "expands_to": ["permission", "approval", "sanction"],
+      "status": "approved",
+      "needs_review": false
+    },
+    {
+      "term": "approve",
+      "expands_to": ["grant", "sanction", "accord"],
+      "status": "approved",
+      "needs_review": false
+    },
+    {
+      "term": "building plan",
+      "expands_to": ["development of building", "layout", "plan"],
+      "status": "approved",
+      "needs_review": false
+    }
+  ]
+}

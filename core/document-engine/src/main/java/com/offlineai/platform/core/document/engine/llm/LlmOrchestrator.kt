@@ -10,10 +10,16 @@ import kotlinx.coroutines.withContext
 
 /**
  * Orchestrates the LLM workflow for RAG-based answers
+ *
+ * The assistant role is taken from the pack's `manifest.json` (`role_persona`)
+ * via [rolePersona] - the app reads it with `PackManifest.load(context)` and
+ * passes it in. Nothing here decides a domain: a null/blank persona falls back
+ * to [PromptBuilder.DEFAULT_ROLE_PERSONA].
  */
 class LlmOrchestrator(
     private val documentRepository: DocumentRepository,
-    private val llmEngine: LlmEngine
+    private val llmEngine: LlmEngine,
+    private val rolePersona: String? = null
 ) {
     
     /**
@@ -32,8 +38,8 @@ class LlmOrchestrator(
             return@flow
         }
         
-        // Build prompt with citation formatting
-        val prompt = PromptBuilder.buildRagPrompt(query, chunks)
+        // Build prompt with the pack's persona and citation formatting
+        val prompt = PromptBuilder.buildRagPrompt(query, chunks, rolePersona)
         
         // Generate response using LLM
         emit(LlmResponseState.GeneratingTokens(llmEngine.generateText(prompt)))
@@ -53,7 +59,7 @@ class LlmOrchestrator(
      */
     private fun buildMockAnswer(query: String, chunks: List<DocumentChunk>): String {
         return """
-            Based on the provided legal documents, here's an answer to your question:
+            Based on the provided documents, here's an answer to your question:
             
             "$query"
             
