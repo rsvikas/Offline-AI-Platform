@@ -247,7 +247,9 @@ def main() -> int:
             assert output["android_artifact_path"] is None, output
             assert output["android_artifact_url"] is None, output
             assert output["android_build_task"] is None, output
-            assert output["output_files"] == ["knowledge.db", "manifest.json"], output
+            assert output["output_files"] == [
+                "aliases.json", "documents.json", "knowledge.db", "manifest.json"
+            ], output
             assert "command" not in CAPTURED, "Gradle must not run while disabled"
             assert not (staging_root / job_disabled).exists(), "no staging while disabled"
             assert any("Android packaging disabled" in line for line in record.logs), record.logs
@@ -271,7 +273,7 @@ def main() -> int:
             assert artifact.read_bytes() == APK_BYTES
             assert output["android_artifact_url"].endswith("/output/app-debug.apk"), output
             assert output["output_files"] == [
-                "app-debug.apk", "knowledge.db", "manifest.json"
+                "aliases.json", "app-debug.apk", "documents.json", "knowledge.db", "manifest.json"
             ], output
 
             # Gradle ran against the compact, hashed staging copy.

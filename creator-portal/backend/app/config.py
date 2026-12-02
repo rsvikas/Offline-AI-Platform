@@ -6,15 +6,29 @@ runs unchanged in local development, CI and (eventually) a container image.
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Set
+from typing import Dict, List, Optional, Set
 
-DEFAULT_ALLOWED_EXTENSIONS = ".pdf,.docx,.txt,.md,.html,.htm,.csv,.json,.xlsx,.epub"
+DEFAULT_ALLOWED_EXTENSIONS = (
+    ".pdf,.docx,.doc,.odt,.rtf,.txt,.md,.xlsx,.xls,.csv,.ods,.pptx,.ppt,.odp,"
+    ".jpg,.jpeg,.png,.tiff,.webp,.bmp,.heic,.html,.htm,.zip"
+)
 
 # Repository root, i.e. <repo>/creator-portal/backend/app/config.py -> parents[3].
 _REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# Backend package root, i.e. <repo>/creator-portal/backend -> parents[1].
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+# Repo-relative OCR toolchain bundled for the ingestion step (optional binaries,
+# resolved exactly like tools/knowledge_db/build_knowledge_db.py does).
+_OCR_TOOLS_DIR = _REPO_ROOT / "tools" / "ocr"
+_TESSERACT_NAMES = ("tesseract.exe", "tesseract")
+_PDFTOPPM_NAMES = ("pdftoppm.exe", "pdftoppm")
+_POPPLER_BIN_DIRS = (("poppler", "Library", "bin"), ("poppler", "bin"))
 
 # In-repo knowledge-DB builder, resolved relative to this file
 # (<repo-root>/tools/knowledge_db/build_knowledge_db.py).
@@ -52,12 +66,99 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_float(name: str, default: float) -> float:
+    """Return a float environment value, falling back to ``default``."""
+    try:
+        return float(_env_str(name, str(default)))
+    except ValueError:
+        return default
+
+
+def _env_path_optional(name: str) -> Optional[Path]:
+    """Return a path from the environment, or ``None`` when unset/blank.
+
+    The value is deliberately *not* resolved here: a relative model path is
+    resolved against ``creator-portal/backend`` by
+    ``app/services/llm_enrichment.py``, never against the current directory.
+    """
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return None
+    return Path(value.strip()).expanduser()
+
+
+
 def _env_bool(name: str, default: bool) -> bool:
     """Return a boolean environment value (1/true/yes/on), else ``default``."""
     value = os.getenv(name)
     if value is None or not value.strip():
         return default
     return value.strip().lower() in {"1", "true", "yes", "y", "on"}
+
+
+def _first_which(names, path: Optional[str] = None) -> Optional[str]:
+    """Return the first ``shutil.which`` hit for ``names`` (``.exe`` aware)."""
+    for name in names:
+        found = shutil.which(name, path=path)
+        if found:
+            return found
+    return None
+
+
+def _default_python_executable() -> str:
+    """Prefer the backend virtualenv interpreter, else the current interpreter."""
+    for candidate in (
+        _BACKEND_DIR / ".venv" / "Scripts" / "python.exe",   # Windows layout
+        _BACKEND_DIR / ".venv" / "bin" / "python",           # POSIX layout
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
+def _repo_tesseract_cmd() -> Optional[str]:
+    """Repo-relative tesseract binary (``tools/ocr/tesseract``), or ``None``."""
+    directory = _OCR_TOOLS_DIR / "tesseract"
+    for name in _TESSERACT_NAMES:
+        candidate = directory / name
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _repo_poppler_bin() -> Optional[Path]:
+    """Repo-relative poppler ``bin`` directory holding pdftoppm, or ``None``."""
+    for parts in _POPPLER_BIN_DIRS:
+        directory = _OCR_TOOLS_DIR.joinpath(*parts)
+        if any((directory / name).is_file() for name in _PDFTOPPM_NAMES):
+            return directory
+    return None
+
+
+def _resolve_tesseract_cmd() -> Optional[str]:
+    """TESSERACT_CMD -> repo ``tools/ocr/tesseract`` -> ``PATH``."""
+    override = os.getenv("TESSERACT_CMD", "").strip()
+    if override:
+        candidate = Path(override).expanduser()
+        if candidate.is_dir():
+            return _first_which(_TESSERACT_NAMES, path=str(candidate)) or str(candidate)
+        return str(candidate)
+    return _repo_tesseract_cmd() or _first_which(("tesseract",))
+
+
+def _resolve_poppler_path() -> Optional[str]:
+    """POPPLER_PATH -> repo ``tools/ocr/poppler/<bin>`` -> parent of PATH hit."""
+    override = os.getenv("POPPLER_PATH", "").strip()
+    if override:
+        candidate = Path(override).expanduser()
+        directory = candidate if candidate.is_dir() else candidate.parent
+        if _first_which(_PDFTOPPM_NAMES, path=str(directory)):
+            return str(directory)
+    repo_bin = _repo_poppler_bin()
+    if repo_bin is not None:
+        return str(repo_bin)
+    which = _first_which(("pdftoppm",))
+    return str(Path(which).parent) if which else None
 
 
 @dataclass(frozen=True)
@@ -95,10 +196,16 @@ class Settings:
         default_factory=lambda: _env_path("BUILDER_SCRIPT", DEFAULT_BUILDER_SCRIPT)
     )
 
-    # Interpreter used to run the built-in builder.
+    # Interpreter used to run the built-in builder: the backend virtualenv when
+    # it exists (it has the document/embedding dependencies), else this process.
     python_executable: str = field(
-        default_factory=lambda: _env_str("PYTHON_EXECUTABLE", sys.executable)
+        default_factory=lambda: _env_str("PYTHON_EXECUTABLE", _default_python_executable())
     )
+
+    # OCR toolchain handed to the ingestion subprocess (see ocr_environment).
+    # Resolved once: explicit env override -> repo tools/ocr bundle -> PATH.
+    ocr_tesseract_cmd: Optional[str] = field(default_factory=_resolve_tesseract_cmd)
+    ocr_poppler_path: Optional[str] = field(default_factory=_resolve_poppler_path)
 
     # Maximum wall-clock seconds a single ingestion subprocess may run.
     ingestion_timeout_seconds: int = field(
@@ -145,6 +252,42 @@ class Settings:
         default_factory=lambda: _env_bool("ANDROID_KEEP_STAGING", False)
     )
 
+    # ------------------------------------------------------------------
+    # Optional local LLM enrichment (llama.cpp GGUF only, no cloud APIs).
+    # These attribute names are read by
+    # ``app/services/llm_enrichment.EnrichmentConfig.from_settings()``.
+    #
+    # The local model is MANDATORY for portal builds: the backend loads it once at
+    # startup and refuses to start a build when it cannot be loaded
+    # (``Cannot load LLM in CPU RAM, cannot continue.``). ``enabled=False`` exists
+    # ONLY so the hermetic unit tests never load the 2.5 GB model - it is set by
+    # ``tests/conftest.py`` and is never a production setting. There are no API-key
+    # or cloud-endpoint settings anywhere.
+    # ------------------------------------------------------------------
+    enabled: bool = field(default_factory=lambda: _env_bool("ENABLE_LLM_ENRICHMENT", True))
+    model_path: Optional[Path] = field(
+        default_factory=lambda: _env_path_optional("LLM_MODEL_PATH")
+    )
+    context_tokens: int = field(default_factory=lambda: _env_int("LLM_CONTEXT_TOKENS", 2048))
+    threads: int = field(default_factory=lambda: _env_int("LLM_THREADS", 0))
+    batch_size: int = field(default_factory=lambda: _env_int("LLM_BATCH_SIZE", 4))
+    max_tokens: int = field(default_factory=lambda: _env_int("LLM_MAX_TOKENS", 768))
+    prompt_char_budget: int = field(
+        default_factory=lambda: _env_int("LLM_PROMPT_CHAR_BUDGET", 5000)
+    )
+    max_candidates: int = field(default_factory=lambda: _env_int("LLM_MAX_CANDIDATES", 120))
+    sample_chunks: int = field(default_factory=lambda: _env_int("LLM_SAMPLE_CHUNKS", 6))
+    max_drop_ratio: float = field(
+        default_factory=lambda: _env_float("LLM_MAX_DROP_RATIO", 0.5)
+    )
+    budget_seconds: int = field(default_factory=lambda: _env_int("LLM_BUDGET_SECONDS", 300))
+    quality_check_enabled: bool = field(
+        default_factory=lambda: _env_bool("LLM_QUALITY_CHECK_ENABLED", True)
+    )
+    quality_sample_pages: int = field(
+        default_factory=lambda: _env_int("LLM_QUALITY_SAMPLE_PAGES", 10)
+    )
+
     # Static UI served by the API itself, so a shared link only needs one URL.
     frontend_dir: Path = field(
         default_factory=lambda: _env_path("FRONTEND_DIR", DEFAULT_FRONTEND_DIR)
@@ -157,6 +300,26 @@ class Settings:
     def jobs_dir(self) -> Path:
         """Directory that contains one sub-directory per job."""
         return self.work_dir / "jobs"
+
+    def ocr_environment(self) -> Dict[str, str]:
+        """Environment overrides so the ingestion subprocess finds the OCR tools.
+
+        ``TESSERACT_CMD`` / ``POPPLER_PATH`` point the builder at the resolved
+        binaries, and both directories are prepended to ``PATH`` so the binaries
+        resolve their own helper executables and DLLs as well.
+        """
+        env: Dict[str, str] = {}
+        directories: List[str] = []
+        if self.ocr_tesseract_cmd:
+            env["TESSERACT_CMD"] = self.ocr_tesseract_cmd
+            directories.append(str(Path(self.ocr_tesseract_cmd).parent))
+        if self.ocr_poppler_path:
+            env["POPPLER_PATH"] = self.ocr_poppler_path
+            directories.append(self.ocr_poppler_path)
+        if directories:
+            existing = os.environ.get("PATH", "")
+            env["PATH"] = os.pathsep.join(directories + ([existing] if existing else []))
+        return env
 
     @property
     def android_staging_root(self) -> Path:

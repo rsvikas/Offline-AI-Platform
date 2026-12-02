@@ -89,7 +89,18 @@ def main() -> int:
         assert status["manifest"]["package_id"] == "handbook_v1"
         assert status["manifest"]["display_name"] == "Team Handbook"
         assert status["manifest"]["sample_questions"] == ["How do I request leave?"]
-        assert status["output"]["output_files"] == ["knowledge.db", "manifest.json"]
+        assert status["output"]["output_files"] == [
+            "aliases.json", "documents.json", "knowledge.db", "manifest.json"
+        ], status["output"]
+
+        # build_db_jsons.py ran during the job: aliases + document metadata.
+        output_dir = Path(status["output"]["manifest_path"]).parent
+        aliases = json.loads((output_dir / "aliases.json").read_text(encoding="utf-8"))
+        assert {"titles", "bodyTerms", "concepts", "synonyms"} <= set(aliases), aliases
+        assert aliases["schema_version"] == 2, aliases
+        documents = json.loads((output_dir / "documents.json").read_text(encoding="utf-8"))
+        assert [entry["filename"] for entry in documents] == ["handbook.pdf"], documents
+        assert client.get(status["output"]["aliases_url"]).status_code == 200
 
         manifest_path = Path(status["output"]["manifest_path"])
         assert manifest_path.is_file()

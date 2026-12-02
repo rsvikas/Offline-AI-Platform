@@ -39,7 +39,7 @@ import shlex
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from app.config import settings
 
@@ -295,9 +295,18 @@ def run_gradle(
 
 
 def inject_assets(
-    staging_dir: Path, manifest_path: Path, database_path: Path
+    staging_dir: Path,
+    manifest_path: Path,
+    database_path: Path,
+    extra_assets: Optional[Iterable[Path]] = None,
 ) -> Tuple[Path, Path]:
-    """Copy the job's manifest + database into the staged ``assets/`` tree."""
+    """Copy the job's manifest, database and extra JSONs into the staged assets.
+
+    ``extra_assets`` carries the generated ``aliases.json`` / ``documents.json``
+    (see ``app/services/db_jsons.py``); they land next to ``manifest.json`` in
+    the *staging copy* only, so the repository's ``app/src/main/assets/`` is
+    never written to.
+    """
     assets = staging_dir / "app" / "src" / "main" / "assets"
 
     staged_manifest = assets / "manifest.json"
@@ -317,6 +326,14 @@ def inject_assets(
     staged_database = assets / relative
     staged_database.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(database_path, staged_database)
+
+    for extra in extra_assets or ():
+        source = Path(extra)
+        if not source.is_file():
+            continue
+        target = assets / source.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
     return staged_manifest, staged_database
 
 
@@ -325,6 +342,7 @@ def stage_project(
     project_dir: Path,
     manifest_path: Path,
     database_path: Path,
+    extra_assets: Optional[Iterable[Path]] = None,
 ) -> List[str]:
     """Copy the Gradle project into ``staging_dir`` and inject the job assets.
 
@@ -359,7 +377,7 @@ def stage_project(
             raise RuntimeError(f"Gradle module '{module}' not found at {source}.")
         shutil.copytree(source, staging_dir / module, ignore=ignore, dirs_exist_ok=True)
 
-    inject_assets(staging_dir, manifest_path, database_path)
+    inject_assets(staging_dir, manifest_path, database_path, extra_assets)
     return modules
 
 
@@ -378,9 +396,12 @@ def build_android_package(
     manifest_path: Path,
     database_path: Path,
     on_log: Optional[LogFn] = None,
+    extra_assets: Optional[Iterable[Path]] = None,
 ) -> Dict[str, Optional[str]]:
     """Build an Android artefact for ``job_id`` and copy it into ``output_dir``.
 
+    ``extra_assets`` are additional files staged next to ``manifest.json`` in the
+    APK's assets (the generated ``aliases.json`` / ``documents.json``).
     Returns ``{"status", "task", "kind", "artifact_path", "artifact_name"}``.
     Raises ``RuntimeError`` with a clear message when the build fails; the
     staging workspace is always removed afterwards (unless
@@ -390,16 +411,23 @@ def build_android_package(
     task = normalize_task(settings.android_build_task)
     kind = artifact_kind(task)
     staging_dir = settings.android_staging_root / staging_name(job_id)
+    staged_extras = [Path(extra) for extra in (extra_assets or ()) if Path(extra).is_file()]
 
     try:
         log(f"Staging an isolated Android project copy at {staging_dir} (job {job_id}).")
         modules = stage_project(
-            staging_dir, Path(settings.android_project_dir), manifest_path, database_path
+            staging_dir,
+            Path(settings.android_project_dir),
+            manifest_path,
+            database_path,
+            staged_extras,
         )
         log(
             f"Staged modules: {', '.join(modules)}. "
             "Job assets were injected into the copy only."
         )
+        if staged_extras:
+            log(f"Staged extra assets: {', '.join(path.name for path in staged_extras)}.")
 
         command = gradle_command(staging_dir, task)
         env = gradle_environment(staging_dir)

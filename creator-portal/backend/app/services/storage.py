@@ -14,7 +14,7 @@ import json
 import logging
 import shutil
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from app.config import settings
 
@@ -134,6 +134,25 @@ def read_input_fields(job_id: str) -> Dict[str, Any]:
         return {}
 
 
+def wants_review(fields: Mapping[str, Any]) -> bool:
+    """True when a job's input fields asked for review-before-build.
+
+    Accepts a real bool (what the API stores) or the strings a browser form
+    sends ("true"/"1"/"yes"/"on"); anything else counts as ``False``.
+    """
+    value = fields.get("review_before_build")
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "y", "on"}
+    return bool(value)
+
+
+def read_review_before_build(job_id: str) -> bool:
+    """Build mode recorded in ``inputs.json`` (``False`` for older jobs)."""
+    return wants_review(read_input_fields(job_id))
+
+
 def write_manifest(job_id: str, manifest: Dict[str, Any]) -> Path:
     """Write the validated manifest to ``output/manifest.json``."""
     path = output_dir(job_id) / "manifest.json"
@@ -151,6 +170,31 @@ def read_manifest(job_id: str) -> Optional[Dict[str, Any]]:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         logger.warning("Could not read manifest for job %s: %s", job_id, exc)
+        return None
+
+
+def output_file(job_id: str, filename: str) -> Path:
+    """Return the path of a named artefact inside the job's ``output/``."""
+    return output_dir(job_id) / Path(filename).name
+
+
+def write_output_json(job_id: str, filename: str, payload: Any) -> Path:
+    """Write ``payload`` as indented UTF-8 JSON into the job's ``output/``."""
+    path = output_file(job_id, filename)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def read_output_json(job_id: str, filename: str) -> Optional[Any]:
+    """Read a JSON artefact from the job's ``output/`` (``None`` when unusable)."""
+    path = output_file(job_id, filename)
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Could not read %s for job %s: %s", filename, job_id, exc)
         return None
 
 

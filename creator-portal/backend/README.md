@@ -229,6 +229,15 @@ ingestion command, so the tests never write to `./data` or to
 | `ANDROID_EXTRA_ARGS`        | *(empty)*            | Extra arguments appended to the Gradle command.     |
 | `ANDROID_BUILD_TIMEOUT_SECONDS` | `1800`           | Max runtime for a single staged Gradle build.       |
 | `ANDROID_KEEP_STAGING`      | `false`              | Keep the staging workspace after the build.         |
+| `ENABLE_LLM_ENRICHMENT`     | `true`               | Local GGUF enrichment pass (see below).             |
+| `LLM_MODEL_PATH`            | `<backend>/models/enrichment.gguf` | GGUF model file; a relative path is resolved against `creator-portal/backend`, never the current directory. |
+| `LLM_CONTEXT_TOKENS` / `LLM_THREADS` | `2048` / `0` (CPU-1) | Bounded context and llama.cpp threads.       |
+| `LLM_BATCH_SIZE` / `LLM_MAX_CANDIDATES` | `24` / `120` | Candidates per call / per build.           |
+| `LLM_MAX_TOKENS` / `LLM_PROMPT_CHAR_BUDGET` | `768` / `5000` | Per-call generation and prompt caps. `768` leaves room for a reasoning preamble before the JSON batch answer. |
+| `LLM_SAMPLE_CHUNKS`         | `6`                  | Chunks kept for grounding and the quality check.    |
+| `LLM_MAX_DROP_RATIO`        | `0.5`                | Mass-drop safety cap per batch.                     |
+| `LLM_BUDGET_SECONDS`        | `300`                | Total enrichment wall clock (checked between batches). |
+| `LLM_QUALITY_CHECK_ENABLED` / `LLM_QUALITY_SAMPLE_PAGES` | `true` / `10` | Page-quality flags. |
 
 ## Per-job layout
 
@@ -237,6 +246,9 @@ ingestion command, so the tests never write to `./data` or to
 ├── source/               # the uploaded documents
 ├── output/
 │   ├── manifest.json     # validated pack manifest
+│   ├── aliases.json      # titles / bodyTerms / auto-mined synonym candidates
+│   ├── documents.json    # one metadata record per source document
+│   ├── llm_enrichment.json # local LLM audit sidecar (never staged into the APK)
 │   ├── knowledge.db      # built database (when ingestion runs)
 │   └── app-debug.apk     # Android artefact (when ENABLE_ANDROID_BUILD=true)
 ├── inputs.json           # raw manifest fields from the upload
@@ -255,9 +267,9 @@ and falls back to a safe default.
 | `files`            | file[] | `.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, ...       |
 | `package_id`       | string | Optional; derived from the first filename if absent.|
 | `display_name`     | string | Optional; derived from `package_id` if absent.      |
-| `primary_subject`  | string | Optional; defaults to `General`.                    |
+| `primary_subject`  | string | Optional; inferred from the pack, else `General`.   |
 | `version`          | string | Optional; defaults to `0.0.0`.                      |
-| `role_persona`     | string | Optional; generic assistant persona if absent.      |
+| `role_persona`     | string | Optional; inferred from the pack, else generic.     |
 | `domain_rules`     | string | Optional; generic grounding rules if absent.        |
 | `sample_questions` | string | Optional; JSON array or newline/comma separated.    |
 
@@ -294,6 +306,23 @@ Lists every job (newest first) as compact summaries.
 ### `GET /api/jobs/{job_id}/output/{filename}`
 
 Downloads a single artefact, e.g. `/api/jobs/{job_id}/output/manifest.json`.
+
+### `GET /api/jobs/{job_id}/review`
+
+Returns the job's `manifest.json` and `aliases.json` as JSON objects, with
+`editable: true` while the job is paused at `awaiting_review`.
+
+### `PUT /api/jobs/{job_id}/review`
+
+Saves edited `manifest.json` / `aliases.json` (`{"manifest": {...}, "aliases":
+{...}}`; either may be omitted). Only valid while the job is `awaiting_review`
+(`409` otherwise); malformed payloads return `400` with a clear message.
+
+### `POST /api/jobs/{job_id}/continue-build`
+
+Runs the Android packaging stage for a job paused at `awaiting_review`, using the
+saved JSONs — they are staged into the APK's `assets/` next to `manifest.json`.
+Returns `202`; the job is claimed synchronously, so a second call returns `409`.
 
 ### `GET /api/projects` and `GET /api/projects/{package_id}`
 
@@ -349,6 +378,59 @@ of them it keeps its original behaviour: read `pdf_source/` and publish to
 `requirements.txt` (`pymupdf`, `sentence-transformers`, `pytesseract`, ...). If
 the command is missing, times out, or exits non-zero, the job is marked
 `failed` with the reason recorded in its logs.
+
+## Optional local LLM enrichment (llama.cpp)
+
+`app/services/llm_enrichment.py` adds a **local-only** verification pass on top of
+the deterministic mining stage. It runs on the CPU with a small quantized GGUF
+model through `llama.cpp` — there are **no cloud APIs, no API keys and no network
+calls**, and no model is ever downloaded.
+
+What it does (everything stays a candidate until a creator approves it):
+
+* **candidate verification** — mined synonyms are checked against the evidence
+  snippets that produced them, in batches of `LLM_BATCH_SIZE`. A "drop" verdict
+  never deletes a candidate: it stays `status="auto"` / `needs_review=true` with
+  an `llm` block recording the verdict and reason.
+* **page quality flags** — the first `LLM_QUALITY_SAMPLE_PAGES` sampled pages are
+  flagged `ok` / `low` / `garbled` for the audit trail. Extracted text, chunking
+  and embeddings are never modified.
+* **persona / rules grounding** — drafted wording is only accepted when every
+  term and citation label it mentions appears in the pack's own titles, top
+  terms, citation labels or sample chunks.
+* **role / subject inference** — the model is asked what kind of helper the pack
+  needs, given only the pack's own titles, top terms and sample chunks. No role,
+  no subject and no domain word is compiled into the code, and there is no
+  `if the text mentions X then Y` rule: the draft is accepted only when the words
+  it relies on already appear in that same evidence, and the sentence starts with
+  `You are `. `primary_subject` is inferred by the same call. When the model
+  cannot decide (or is unavailable), `AUTO_PERSONA_FALLBACK` and the
+  `General` subject are used instead.
+
+**Model resolution.** `LLM_MODEL_PATH` (default `<backend>/models/enrichment.gguf`,
+i.e. `creator-portal/backend/models/enrichment.gguf`). A relative path is resolved
+against the backend folder, never against the current working directory. Put a
+0.5B–1.5B Q4_K_M GGUF file there (or point `LLM_MODEL_PATH` at one) and install
+the optional binding:
+
+```bash
+creator-portal/backend/.venv/bin/pip install llama-cpp-python
+```
+
+**Fallbacks (a build never fails).** If the model file is missing, `llama_cpp` is
+not installed, the model cannot be loaded, a call fails, the JSON is malformed or
+the model tries to drop more than `LLM_MAX_DROP_RATIO` of a batch, the pass logs
+one `WARNING` and the deterministic miner output is used unchanged; the inferred
+role and subject fall back to the generic persona and `General`.
+`ENABLE_LLM_ENRICHMENT=false` (or `--no-llm-enrich` in `rebuild_pack.py`) skips
+the pass entirely, and `tests/conftest.py` forces it off so the hermetic suite
+stays deterministic.
+
+**Audit sidecar.** When the pass actually ran, a secret-free
+`output/llm_enrichment.json` is written (backend/model labels, counts, per-page
+quality flags and short reasons). It is **not** a pack artefact: it is never
+listed in `output_files`, never written into `documents.json`, never staged into
+the APK and never published by `rebuild_pack.py --publish-assets`.
 
 ## Optional Android packaging
 
@@ -410,7 +492,7 @@ The job response then also carries:
 
 ```json
 "output": {
-  "output_files": ["app-debug.apk", "knowledge.db", "manifest.json"],
+  "output_files": ["aliases.json", "app-debug.apk", "documents.json", "knowledge.db", "manifest.json"],
   "android_artifact_path": ".../output/app-debug.apk",
   "android_artifact_url": "/api/jobs/{job_id}/output/app-debug.apk",
   "android_build_task": "assembleDebug"

@@ -21,6 +21,13 @@ STUB_BUILDER = TESTS_DIR / "_stub_builder.py"
 _OWN_TEMP = os.environ.get("WORK_DIR") is None
 _WORK_DIR = os.environ.get("WORK_DIR") or tempfile.mkdtemp(prefix="creator-portal-tests-")
 os.environ["WORK_DIR"] = _WORK_DIR
+
+# Legacy tests must stay deterministic: the local LLM enrichment is on (and
+# mandatory) for real portal builds, but the hermetic suite never loads the model.
+# This opt-out exists for TESTS ONLY - a portal build always runs with the model
+# enabled, and the backend refuses to start a build when it cannot be loaded.
+os.environ.setdefault("ENABLE_LLM_ENRICHMENT", "false")
+
 os.environ.setdefault("STUB_RECORD_FILE", str(Path(_WORK_DIR) / "stub_args.jsonl"))
 os.environ.setdefault(
     "INGESTION_COMMAND",

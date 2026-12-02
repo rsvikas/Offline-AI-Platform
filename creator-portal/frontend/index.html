@@ -7,135 +7,421 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Minimal top bar: the app name on the left; the version, the date updated
+       and the Profile menu on the right. No server health / status pill here. -->
   <header class="topbar">
     <div class="brand">
       <span class="logo" aria-hidden="true">◈</span>
-      <div>
-        <h1>Creator Knowledge-Pack Studio</h1>
-        <p class="subtitle">Upload documents → build a knowledge pack → download the outputs.</p>
-      </div>
+      <h1>Creator Knowledge-Pack Studio</h1>
     </div>
-
-    <div class="api-config">
-      <label for="apiBase">Backend URL</label>
-      <input id="apiBase" type="url" spellcheck="false" autocomplete="off"
-             placeholder="http://127.0.0.1:8000" />
-      <button id="saveApi" type="button" class="ghost">Save</button>
-      <span id="healthBadge" class="badge badge-unknown">checking…</span>
+    <div class="topbar-right">
+      <span id="appVersion" class="topbar-meta">v1.0.0</span>
+      <span id="appUpdated" class="topbar-meta">Updated —</span>
+      <div class="profile">
+        <button id="profileBtn" type="button" class="ghost small" aria-haspopup="true"
+                aria-expanded="false" aria-controls="profileMenu">Profile</button>
+        <div id="profileMenu" class="profile-menu" role="menu"
+             aria-hidden="true" hidden style="display: none">
+          <button id="recentJobsMenuBtn" type="button" class="menu-item" role="menuitem">Recent Jobs</button>
+          <button id="settingsMenuBtn" type="button" class="menu-item" role="menuitem">Settings</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="layout">
-    <!-- ============================ LEFT: form ============================ -->
-    <section class="card" aria-labelledby="formHeading">
-      <h2 id="formHeading"><span class="num">1</span> New build job</h2>
+    <div class="wizard">
+      <!-- Step navigation is button-driven: the headers are deliberately disabled,
+           so a step can only be reached through the buttons inside a step. -->
+      <div class="tabs" role="tablist" aria-label="Build steps">
+        <button id="tabHeader1" type="button" class="tab active" role="tab" aria-selected="true"
+                aria-controls="tab1" aria-disabled="true" tabindex="-1" disabled>1. Upload Documents</button>
+        <button id="tabHeader2" type="button" class="tab" role="tab" aria-selected="false"
+                aria-controls="tab2" aria-disabled="true" tabindex="-1" disabled>2. App Details</button>
+        <button id="tabHeader3" type="button" class="tab" role="tab" aria-selected="false"
+                aria-controls="tab3" aria-disabled="true" tabindex="-1" disabled>3. Build Status</button>
+        <button id="tabHeaderTechnical" type="button" class="tab" role="tab" aria-selected="false"
+                aria-controls="tabTechnical" aria-disabled="true" tabindex="-1" hidden
+                disabled>Technical Details</button>
+      </div>
+      <!-- ===================== 1. Upload Documents ===================== -->
+      <section id="tab1" class="tab-panel card" role="tabpanel" aria-labelledby="tabHeader1">
+        <h2 id="step1Heading"><span class="num">1</span> Upload Documents</h2>
+        <p class="tab-intro">Add the documents your app should know. You can add more than one.</p>
 
-      <form id="jobForm" novalidate>
-        <fieldset>
-          <legend>Documents <span class="hint">(required — at least one)</span></legend>
+        <div id="dropZone" class="dropzone">
+          <input id="files" name="files" type="file" multiple
+                 accept=".pdf,.docx,.doc,.odt,.rtf,.txt,.md,.xlsx,.xls,.csv,.ods,.pptx,.ppt,.odp,.jpg,.jpeg,.png,.tiff,.webp,.bmp,.heic,.html,.htm,.zip" />
+          <p>Drag &amp; drop files here, or <span class="link">browse</span>.</p>
+          <p class="hint">Allowed: pdf, docx, doc, odt, rtf, txt, md, xlsx, xls, csv, ods, pptx, ppt, odp, jpg, jpeg, png, tiff, webp, bmp, heic, html, htm, zip</p>
+        </div>
 
-          <div id="dropZone" class="dropzone">
-            <input id="files" name="files" type="file" multiple
-                   accept=".pdf,.docx,.txt,.md,.html,.htm,.csv,.json,.xlsx,.epub" />
-            <p>Drag &amp; drop files here, or <span class="link">browse</span>.</p>
-            <p class="hint">Allowed: pdf, docx, txt, md, html, csv, json, xlsx, epub</p>
-          </div>
-          <ul id="fileList" class="file-list"></ul>
-        </fieldset>
-
-        <fieldset>
-          <legend>Manifest fields <span class="hint">(optional — sensible defaults are applied)</span></legend>
-
-          <div class="grid">
-            <label>Package ID
-              <input name="package_id" placeholder="handbook_v1" autocomplete="off" />
-            </label>
-            <label>Display name
-              <input name="display_name" placeholder="Team Handbook" autocomplete="off" />
-            </label>
-            <label>Primary subject
-              <input name="primary_subject" placeholder="HR" autocomplete="off" />
-            </label>
-            <label>Version
-              <input name="version" placeholder="1.0.0" autocomplete="off" />
-            </label>
-          </div>
-
-          <label class="block">Role persona
-            <textarea name="role_persona" rows="2"
-                      placeholder="You are a precise assistant that answers using the uploaded documents."></textarea>
-          </label>
-
-          <label class="block">Domain rules
-            <textarea name="domain_rules" rows="2"
-                      placeholder="Prefer the exact wording used in the context and never invent citations."></textarea>
-          </label>
-
-          <label class="block">Sample questions <span class="hint">(one per line)</span>
-            <textarea name="sample_questions" rows="3"
-                      placeholder="How do I request leave?&#10;Who approves a building plan sanction?"></textarea>
-          </label>
-        </fieldset>
+        <ul id="fileList" class="file-list"></ul>
+        <p id="uploadValidation" class="hint" role="status" aria-live="polite">No documents added yet.</p>
 
         <div class="actions">
-          <button id="submitBtn" type="submit" class="primary">Build knowledge pack</button>
-          <button id="resetBtn" type="reset" class="ghost">Reset form</button>
+          <button id="continueBtn" type="button" class="primary" disabled>Continue</button>
+          <button id="clearAllBtn" type="button" class="ghost">Clear All</button>
         </div>
         <p id="formMessage" class="message" role="status" aria-live="polite"></p>
-      </form>
-    </section>
 
-    <!-- =========================== RIGHT: status ========================== -->
-    <section class="card" aria-labelledby="statusHeading">
-      <h2 id="statusHeading"><span class="num">2</span> Job status</h2>
-
-      <p id="jobIdLine" class="job-id">No job submitted yet.</p>
-
-      <div class="progress-wrap">
-        <div class="progress"><div id="progressBar" class="progress-bar" style="width: 0%"></div></div>
-        <div class="progress-meta">
-          <span id="statusBadge" class="badge badge-idle">idle</span>
-          <span id="stepText" class="step">step: —</span>
-          <span id="progressText" class="progress-text">0%</span>
+        <p id="readinessStatus" class="hint" role="status" aria-live="polite">Checking this computer…</p>
+        <div id="readinessNotice" class="error-box" hidden>
+          <p id="readinessNoticeText" class="message"></p>
+          <ul id="readinessList" class="readiness-list"></ul>
         </div>
-      </div>
+      </section>
 
-      <div id="errorBox" class="error-box" hidden></div>
+      <!-- ========================= 2. App Details ========================= -->
+      <section id="tab2" class="tab-panel card" role="tabpanel" aria-labelledby="tabHeader2" hidden>
+        <h2 id="step2Heading"><span class="num">2</span> App Details</h2>
+        <p class="tab-intro">This is what your app will know. You can fill it, or leave it blank and we will fill it from your documents.</p>
 
-      <h3>Outputs</h3>
-      <div id="outputs" class="outputs"><p class="muted">No outputs yet.</p></div>
+        <!-- Facts only: how many documents, how big they are and the page count
+             when the document metadata reports one. Timings are never guessed in
+             this step; the measured remaining time belongs to step 3. -->
+        <div id="detailsFacts" class="stage-notice">
+          <p class="stage-head">What you gave us</p>
+          <ul class="stage-list">
+            <li>Documents: <span id="factFileCount">0 documents</span></li>
+            <li>Total size: <span id="factFileSize">0 B</span></li>
+            <li><span id="factPageCount">Pages: not known yet</span></li>
+          </ul>
+        </div>
 
-      <h3>Manifest preview</h3>
-      <pre id="manifestPreview" class="manifest muted">—</pre>
+        <div class="field" data-field="app_name">
+          <label for="fieldAppName">App name</label>
+          <p class="field-help">Name people will see.</p>
+          <input id="fieldAppName" type="text" autocomplete="off" placeholder="Team Handbook" />
+          <p id="suggestAppName" class="field-suggested" hidden></p>
+        </div>
 
-      <h3>
-        Logs
-        <button id="refreshBtn" type="button" class="ghost small" title="Fetch the latest status now">Refresh</button>
-      </h3>
-      <pre id="logs" class="logs" aria-live="polite">Waiting for a job…</pre>
-    </section>
-  </main>
+        <div class="field" data-field="about">
+          <label for="fieldAbout">What is this app about?</label>
+          <p class="field-help">A short, friendly summary people will see first. If blank, we write it from your documents.</p>
+          <textarea id="fieldAbout" rows="2" placeholder="A short, friendly summary people will see first."></textarea>
+          <p id="suggestAbout" class="field-suggested" hidden></p>
+        </div>
 
-  <!-- =========================== RECENT JOBS ============================= -->
-  <section class="card wide" aria-labelledby="recentHeading">
-    <h2 id="recentHeading">Recent jobs</h2>
-    <div class="table-scroll">
-      <table class="jobs-table">
-        <thead>
-          <tr>
-            <th>Job</th><th>Package</th><th>Status</th><th>Step</th><th>Updated</th><th></th>
-          </tr>
-        </thead>
-        <tbody id="recentJobs">
-          <tr><td colspan="6" class="muted">No jobs yet.</td></tr>
-        </tbody>
-      </table>
+        <div class="field" data-field="answer_style">
+          <label for="fieldAnswerStyle">How should it answer questions?</label>
+          <p class="field-help">Example: short and precise, only from documents, say I don't know if not found.</p>
+          <textarea id="fieldAnswerStyle" rows="2" placeholder="Short and precise, only from documents…"></textarea>
+          <p id="suggestAnswerStyle" class="field-suggested" hidden></p>
+        </div>
+
+        <div class="field" data-field="role">
+          <label for="fieldRole">What role should the app take on?</label>
+          <p class="field-help">Example: precise assistant, friendly helper, strict checker. If blank, we pick from documents.</p>
+          <input id="fieldRole" type="text" autocomplete="off" placeholder="Precise assistant" />
+          <p id="suggestRole" class="field-suggested" hidden></p>
+        </div>
+        <div class="field" data-field="rules">
+          <label for="fieldRules">What rules should the app follow?</label>
+          <p class="field-help">Example: only answer from documents, do not guess, show source. If blank, we add safe rules.</p>
+          <textarea id="fieldRules" rows="2" placeholder="Only answer from documents…"></textarea>
+          <p id="suggestRules" class="field-suggested" hidden></p>
+        </div>
+
+        <div class="field" data-field="common_terms">
+          <label for="fieldCommonTerms">Synonyms — other words for the same thing</label>
+          <p class="field-help">When people use a different word for the same thing, we treat it as the same. Example: photo = picture. Add yours, we will add more from documents.</p>
+          <textarea id="fieldCommonTerms" rows="2" placeholder="photo = picture"></textarea>
+          <p id="suggestCommonTerms" class="field-suggested" hidden></p>
+        </div>
+
+        <div class="field" data-field="abbreviations">
+          <label for="fieldAbbreviations">Aliases — short forms people use</label>
+          <p class="field-help">Example: ID = Identity Document. Add yours, we will add more from documents.</p>
+          <textarea id="fieldAbbreviations" rows="2" placeholder="ID = Identity Document"></textarea>
+          <p id="suggestAbbreviations" class="field-suggested" hidden></p>
+        </div>
+
+        <!-- Exactly two buttons on this step: Back and Build App. -->
+        <div class="actions">
+          <button id="backToUploadBtn" type="button" class="ghost">Back</button>
+          <button id="submitBtn" type="button" class="primary" disabled
+                  title="Add a document to build">Build App</button>
+        </div>
+        <p id="buildReason" class="hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- ========================= 3. Build Status ========================= -->
+      <section id="tab3" class="tab-panel card" role="tabpanel" aria-labelledby="tabHeader3" hidden>
+        <h2 id="step3Heading"><span class="num">3</span> Build Status</h2>
+
+        <section id="cardStatus" class="status-card" aria-labelledby="statusHeading">
+          <h3 id="statusHeading">Job status</h3>
+          <p id="laymanStatus" class="layman-status" role="status" aria-live="polite">No build yet - add documents and build</p>
+          <p id="statusActivity" class="status-activity" role="status" aria-live="polite"></p>
+
+          <div class="live-row">
+            <span id="liveIndicator" class="live-indicator">
+              <span class="live-dot" aria-hidden="true"></span> Live — updating automatically
+            </span>
+            <span id="lastUpdated" class="last-updated">Last updated —</span>
+          </div>
+
+          <div id="estimateBox" class="estimate-box" hidden>
+            <p id="estimateHeadline" class="estimate-headline" role="status" aria-live="polite"></p>
+            <p id="estimateDetail" class="estimate-detail"></p>
+          </div>
+
+          <!-- The live clock: elapsed and remaining time, ticking every second. -->
+          <div class="timing-row">
+            <span class="timing">
+              <span class="timing-label">Time so far</span>
+              <span id="elapsedTime" class="timing-value">—</span>
+            </span>
+            <span class="timing">
+              <span class="timing-label">Time left</span>
+              <span id="remainingTime" class="timing-value">—</span>
+            </span>
+          </div>
+
+          <div class="stage-notice">
+            <p class="stage-head">What is happening on this computer</p>
+            <ul id="stageList" class="stage-list"></ul>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress"><div id="progressBar" class="progress-bar" role="progressbar" aria-label="Overall progress" style="width: 0%"></div></div>
+            <div class="progress-meta">
+              <span id="statusBadge" class="badge badge-idle">Waiting</span>
+              <button id="viewLogsBtn" type="button" class="ghost small" hidden
+                      aria-expanded="false" aria-controls="logsDrawer">View logs</button>
+              <span id="progressText" class="progress-text">Not started</span>
+            </div>
+            <p id="progressDetail" class="progress-detail"></p>
+            <div class="status-controls">
+              <button id="retryJobBtn" type="button" class="primary small" hidden>Retry model check</button>
+              <button id="downloadAppBtn" type="button" class="primary small" hidden>Download your app</button>
+              <button id="cancelJobBtn" type="button" class="ghost small" hidden
+                      title="Stop this job and end it">Cancel Job</button>
+            </div>
+          </div>
+
+          <!-- View logs stays available here, without Developer Mode. The full,
+               untruncated log is rendered inside #logsDrawer; Copy logs copies it. -->
+          <div id="logsDrawer" class="logs-drawer" hidden>
+            <div class="logs-head">
+              <span class="logs-title">Progress logs</span>
+              <div class="logs-tools">
+                <button id="copyLogsBtn" type="button" class="ghost small"
+                        title="Copy the full log, including any errors and stack traces">Copy logs</button>
+                <button id="closeLogsBtn" type="button" class="ghost small">Close</button>
+              </div>
+            </div>
+            <pre id="logs" class="logs" tabindex="0" aria-live="polite"
+                 aria-label="Full progress log">Waiting for a job…</pre>
+          </div>
+
+          <!-- Live extracted text: one collapsible row per page, searchable. The
+               rows come from the backend's live job state, never from the log. -->
+          <section id="liveTextPanel" class="live-text" aria-labelledby="liveTextHeading" hidden>
+            <div class="live-text-head">
+              <h3 id="liveTextHeading">Live extracted text</h3>
+              <span id="liveTextSummary" class="field-help"></span>
+            </div>
+            <input id="liveTextSearch" type="search" class="search-box" autocomplete="off"
+                   placeholder="Search words across pages…" aria-label="Search extracted text" />
+            <p id="liveTextMessage" class="field-help" role="status" aria-live="polite"></p>
+            <div id="liveTextPages" class="live-text-pages"></div>
+
+            <!-- Step 1B: the spelling pass, original vs corrected. -->
+            <details id="step1bBlock" class="step1b" hidden>
+              <summary>Step 1B — Spelling (<span id="step1bCounts">0 corrections</span>)</summary>
+              <p id="step1bProgress" class="field-help"></p>
+              <div id="step1bRows" class="step1b-rows"></div>
+            </details>
+          </section>
+
+          <p id="reassurance" class="reassurance" hidden></p>
+          <div id="errorBox" class="error-box" hidden></div>
+        </section>
+
+        <!-- Review pause: plain-language fields, no rejection button. -->
+        <section id="reviewPause" class="review-pause" aria-labelledby="reviewHeading" hidden>
+          <h3 id="reviewHeading">Review what we found</h3>
+          <p id="reviewPauseNote" class="tab-intro">Check the details below, then approve to keep building.</p>
+
+          <div class="field">
+            <label for="reviewAppName">App Name</label>
+            <p class="field-help">The name shown on the phone.</p>
+            <input id="reviewAppName" type="text" autocomplete="off" placeholder="My app" disabled />
+          </div>
+
+          <div class="field">
+            <label for="reviewRole">Role / Subject</label>
+            <p class="field-help">What role should the app take on?</p>
+            <input id="reviewRole" type="text" autocomplete="off" placeholder="Precise assistant" disabled />
+          </div>
+
+          <div class="field">
+            <label for="reviewAnswerStyle">Answer Style</label>
+            <p class="field-help">How should it answer questions?</p>
+            <textarea id="reviewAnswerStyle" rows="2" placeholder="Short and precise…" disabled></textarea>
+          </div>
+
+          <div class="field">
+            <label for="reviewRules">Rules</label>
+            <p class="field-help">What rules should the app follow?</p>
+            <textarea id="reviewRules" rows="2" placeholder="Only answer from documents…" disabled></textarea>
+          </div>
+
+          <div class="field">
+            <label for="reviewSynonyms">Synonyms</label>
+            <p class="field-help">One per line, comma-separated: photo = picture, image</p>
+            <textarea id="reviewSynonyms" rows="3" placeholder="photo = picture" disabled></textarea>
+          </div>
+
+          <div class="field">
+            <label for="reviewAliases">Aliases</label>
+            <p class="field-help">One per line, comma-separated: ID = Identity Document</p>
+            <textarea id="reviewAliases" rows="3" placeholder="ID = Identity Document" disabled></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="editReviewBtn" type="button" class="ghost">Edit</button>
+            <button id="saveReviewBtn" type="button" class="primary" hidden>Save</button>
+            <button id="approveReviewBtn" type="button" class="primary">Approve &amp; Continue</button>
+            <button id="reReviewBtn" type="button" class="ghost">Re-review</button>
+            <button id="compareReviewBtn" type="button" class="ghost">Compare with Original</button>
+          </div>
+          <p id="reviewCounts" class="field-help" aria-live="polite"></p>
+
+          <!-- Extracted text: inspect any page (engine, confidence, full text)
+               before approving, so a wrong page is caught before the build. -->
+          <div class="field">
+            <button id="reviewTextViewBtn" type="button" class="ghost small"
+                    aria-expanded="false" aria-controls="reviewTextBlock">View extracted text</button>
+            <div id="reviewTextBlock" class="live-text" hidden>
+              <p class="field-help">Every page as the extractor read it — check the content before you approve.</p>
+              <input id="reviewTextSearch" type="search" class="search-box" autocomplete="off"
+                     placeholder="Search words across pages…" aria-label="Search extracted text" />
+              <p id="reviewTextMessage" class="field-help" role="status" aria-live="polite"></p>
+              <div id="reviewTextPages" class="live-text-pages"></div>
+              <pre id="reviewTextBody" class="page-text" hidden></pre>
+            </div>
+          </div>
+
+          <!-- Items the local model dropped: kept in the file, never used, with
+               the reason, the evidence snippet and a "Keep anyway" override. -->
+          <details id="reviewDroppedBlock" class="dev-block" hidden>
+            <summary>Dropped by AI - not used (<span id="reviewDroppedCount">0</span>)</summary>
+            <ul id="reviewDroppedList" class="readiness-list"></ul>
+          </details>
+
+          <p id="reviewMessage" class="message" role="status" aria-live="polite"></p>
+          <pre id="reviewCompare" class="compare-box" hidden></pre>
+
+          <!-- Raw JSON view/edit is a Developer Mode extra only. -->
+          <div id="reviewRawJson" class="dev-block" hidden>
+            <h3>Raw JSON</h3>
+            <label for="rawManifestJson">manifest.json</label>
+            <textarea id="rawManifestJson" class="json-box" rows="8" spellcheck="false"></textarea>
+            <label for="rawAliasesJson">aliases.json</label>
+            <textarea id="rawAliasesJson" class="json-box" rows="8" spellcheck="false"></textarea>
+            <div class="actions">
+              <button id="saveRawJsonBtn" type="button" class="primary small">Save raw JSON</button>
+            </div>
+            <p id="rawJsonMessage" class="message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- After Cancel Job or a failure: go back to change inputs, or rebuild
+             straight away with the same files and the same form. Buttons only -
+             the one status line lives at the top of this step. -->
+        <div class="actions">
+          <button id="backFromStatusBtn" type="button" class="ghost" disabled>Back</button>
+          <button id="rebuildBtn" type="button" class="primary" hidden disabled>Rebuild App</button>
+          <button id="openTechnicalBtn" type="button" class="ghost" hidden>Technical Details</button>
+        </div>
+      </section>
+
+      <!-- ===================== Technical Details (dev only) ===================== -->
+      <section id="tabTechnical" class="tab-panel card" role="tabpanel"
+               aria-labelledby="tabHeaderTechnical" hidden>
+        <h2 id="devHeading">Technical Details</h2>
+        <p class="tab-intro">Visible only while Developer Mode is ON.</p>
+
+        <h3>Job payload</h3>
+        <pre id="devJobJson" class="tech-box">No job yet.</pre>
+
+        <h3>Output files</h3>
+        <ul id="devOutputs" class="readiness-list"><li>No output files yet.</li></ul>
+
+        <h3>manifest.json</h3>
+        <pre id="devManifestView" class="tech-box">Not loaded yet.</pre>
+
+        <h3>aliases.json</h3>
+        <pre id="devAliasesView" class="tech-box">Not loaded yet.</pre>
+
+        <p class="hint">Raw JSON can be edited while a job is paused for review (step 3, Developer Mode on).</p>
+
+        <div class="actions">
+          <button id="backFromTechnicalBtn" type="button" class="ghost">Back to Build Status</button>
+        </div>
+      </section>
+
     </div>
-  </section>
-
+  </main>
   <footer class="footer">
-    Local prototype — documents and outputs stay on this machine.
+    <span class="backend-state">
+      <span id="backendDot" class="dot dot-idle" aria-hidden="true"></span>
+      Backend: <span id="backendDotText">checking…</span>
+    </span>
+    <!-- The backend URL is hidden: it follows ?api= / localStorage / the page origin. -->
+    <input id="apiBase" type="url" hidden aria-hidden="true" tabindex="-1" />
   </footer>
+
+  <!-- ========================= Profile → Recent Jobs ========================= -->
+  <div id="recentJobsModal" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="recentJobsTitle" aria-hidden="true" hidden style="display: none">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="recentJobsTitle">Recent Jobs</h2>
+        <button id="recentJobsModalClose" type="button" class="ghost small">Close</button>
+      </div>
+      <div class="table-scroll">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th>Job Name</th><th>Build Date</th><th>Status</th>
+              <th>View Details</th><th>Download APK</th>
+            </tr>
+          </thead>
+          <tbody id="recentJobs">
+            <tr><td colspan="5" class="muted">No jobs yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="recentJobsMessage" class="message" role="status" aria-live="polite"></p>
+
+      <h3>Build History / Download Previous APKs</h3>
+      <ul id="buildHistoryList" class="history-list">
+        <li class="muted">No finished builds yet.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =========================== Profile → Settings =========================== -->
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="settingsTitle" aria-hidden="true" hidden style="display: none">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="settingsModalClose" type="button" class="ghost small">Close</button>
+      </div>
+      <div class="settings-row">
+        <label class="switch-row" for="devModeToggle">
+          <input id="devModeToggle" type="checkbox" />
+          <span>Developer Mode</span>
+        </label>
+        <p id="devModeNote" class="hint">Developer Mode is OFF. The Technical Details tab is hidden.</p>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>

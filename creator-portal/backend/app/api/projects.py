@@ -18,6 +18,7 @@ def _job_summary(record: JobRecord) -> JobSummary:
         display_name=record.display_name,
         status=record.status,
         step=record.step,
+        review_before_build=record.review_before_build,
         created_at=record.created_at,
         updated_at=record.updated_at,
     )
