@@ -75,8 +75,7 @@ Keep only enrichment.gguf in backend/models/. Do not push GGUF files to GitHub. 
 
 Step 5 - Start the portal backend. Keep this window open. In first PowerShell:
 
-    creator-portal\backend\.venv\Scripts\Activate.ps1
-    python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir creator-portal\backend
+    creator-portal\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir creator-portal\backend
 
 Check it says readiness 13/13 and enrichment.gguf ready. Test in browser: http://127.0.0.1:8000
 
