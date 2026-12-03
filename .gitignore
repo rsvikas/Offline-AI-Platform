@@ -13,3 +13,4 @@ local.properties
 tools/ocr/
 test-documentation/
 __pycache__/
+pdf_source/
