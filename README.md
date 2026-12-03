@@ -41,7 +41,6 @@ In Git:
 - Android app Kotlin code
 - Core engine code
 - Tools code for OCR and Knowledge DB
-- Test PDFs in pdf_source/
 
 NOT in Git, install separately on new laptop:
 - enrichment.gguf in creator-portal/backend/models/ - No direct link, this is your renamed 2.38 GB file. Best: copy from old laptop via pen drive. If fresh: download any 4B Q4_K_M GGUF from official ggml-org on Hugging Face, rename to enrichment.gguf.
