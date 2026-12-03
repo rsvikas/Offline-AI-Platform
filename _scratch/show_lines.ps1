@@ -1,1 +1,0 @@
-( = Get-Content C:\dev\Offline-AI-Platform\core\database\src\main\java\com\offlineai\platform\core\database\DocumentRepository.kt -Raw); ( =  -split [regex]::NewLine); for ( = 235;  -le 255; ++) { Write-Output (.ToString() +  :  + [-1]) }

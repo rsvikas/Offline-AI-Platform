@@ -1,2 +1,0 @@
-UI hierchary dumped to: /sdcard/ui4.xml
-/sdcard/ui4.xml: 1 file pulled, 0 skipped. 0.0 MB/s (6480 bytes in 0.152s)

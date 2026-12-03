@@ -1,7 +1,0 @@
-=== md5 read 1 === 
-adb.exe: no devices/emulators found
-=== md5 read 2 === 
-adb.exe: no devices/emulators found
-=== ls === 
-adb.exe: no devices/emulators found
-=== done === 

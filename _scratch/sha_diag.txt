@@ -1,6 +1,0 @@
-expected sha256 (HF LFS oid): e4f1a04d927b09ec18eb2f233d85ecd760fc2d35cec97e37f8604d3632210d9a 
-=== sha256 staged === 
-4ded6929accd31f6bfc737092db2bdaf4e398388d566ed2b92f043ca202e972b  /sdcard/Android/data/com.offlineai.platform/files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
-=== sha256 internal === 
-66b438357e68ea497c846ef4f71acc40a012191ee1f1c14653643e9cfc03bd0d  files/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
-=== done === 

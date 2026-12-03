@@ -1,5 +1,0 @@
-=== pidof === 
-=== model dir === 
-none
-=== logcat === 
-=== done === 

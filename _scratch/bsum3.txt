@@ -1,6 +1,0 @@
-> Task :app:compileDebugKotlin FAILED
-e: file:///C:/Users/vikas/Documents/Business%20idea/Offline-AI-Platform/app/src/main/java/com/offlineai/platform/llm/ModelDownloadViewModel.kt:29:59 This class does not have a constructor
-e: file:///C:/Users/vikas/Documents/Business%20idea/Offline-AI-Platform/app/src/main/java/com/offlineai/platform/llm/ModelDownloadViewModel.kt:31:57 This class does not have a constructor
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-BUILD FAILED in 7s

@@ -1,3 +1,0 @@
-List of devices attached
-adb-4B141VDAQ0009W-BsMyqu._adb-tls-connect._tcp	device
-
