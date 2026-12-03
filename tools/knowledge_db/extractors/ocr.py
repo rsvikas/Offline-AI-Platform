@@ -166,11 +166,16 @@ _CONSONANT_RUN_RE = re.compile(r"[bcdfghjklmnpqrstvwxz]{5,}", re.IGNORECASE)
 # single page/crop whose Tesseract result is poor. It is OFF by default, so a
 # build behaves exactly as before until it is switched on.
 #: Master switch for the optional PaddleOCR-VL fallback (default: off).
+# --- Local model folders, relative to repo root, never hardcoded C:\... ---
+# ocr.py is at tools/knowledge_db/extractors/ocr.py, so repo root is 4 levels up.
+_RAPIDOCR_MODEL_DIR = _REPO_ROOT / "tools" / "ocr" / "models" / "rapidocr"
+_BACKEND_MODELS_DIR = _REPO_ROOT / "creator-portal" / "backend" / "models"
+_RAPIDOCR_ENGINE = None
 VLM_OCR_ENABLED = False
 #: The PaddleOCR-VL GGUF model (``llama.cpp``) used for the fallback.
-VLM_OCR_MODEL_PATH = r"C:\dev\Offline-AI-Platform\creator-portal\backend\models\PaddleOCR-VL-1.5.gguf"
+VLM_OCR_MODEL_PATH = str(_BACKEND_MODELS_DIR / "PaddleOCR-VL-1.5.gguf")
 #: The matching multimodal projector (``mmproj``) for the same model.
-VLM_OCR_MMPROJ_PATH = r"C:\dev\Offline-AI-Platform\creator-portal\backend\models\PaddleOCR-VL-1.5-mmproj.gguf"
+VLM_OCR_MMPROJ_PATH = str(_BACKEND_MODELS_DIR / "PaddleOCR-VL-1.5-mmproj.gguf")
 #: A Tesseract result whose mean word confidence is below this goes to VLM.
 VLM_OCR_THRESHOLD = 70.0
 #: VLM context window (tokens) - deliberately large, a full page needs it.
@@ -1555,24 +1560,52 @@ def rapidocr_available() -> bool:
             continue
     return False
 
+def _rapidocr_local_paths():
+    """Return local RapidOCR .onnx paths if all 3 exist, else None."""
+    det = _RAPIDOCR_MODEL_DIR / "ch_PP-OCRv4_det_infer.onnx"
+    rec = _RAPIDOCR_MODEL_DIR / "ch_PP-OCRv4_rec_infer.onnx"
+    cls = _RAPIDOCR_MODEL_DIR / "ch_ppocr_mobile_v2.0_cls_infer.onnx"
+    if det.is_file() and rec.is_file() and cls.is_file():
+        return {"det": str(det), "rec": str(rec), "cls": str(cls)}
+    return None
 
 def rapidocr_text(image) -> Optional[str]:
     """Rule 4: the RapidOCR read of one page, or ``None`` when it cannot run.
 
-    RapidOCR is an optional dependency: a missing package, a failed model load or
-    a failed call all return ``None`` so the Tesseract text stands.
+    Uses local models in tools/ocr/models/rapidocr/ when all 3 .onnx files
+    exist, else falls back to RapidOCR() as before. Engine is loaded once
+    and reused for all pages.
     """
-    engine = None
-    try:
-        from rapidocr_onnxruntime import RapidOCR
-        engine = RapidOCR()
-    except Exception:
+    global _RAPIDOCR_ENGINE
+    if _RAPIDOCR_ENGINE is not None:
+        engine = _RAPIDOCR_ENGINE
+    else:
         try:
-            from rapidocr import RapidOCR  # pragma: no cover - alt package name
-            engine = RapidOCR()
-        except Exception as exc:
-            logger.info(f"RapidOCR unavailable ({exc}); Tesseract text stands")
-            return None
+            from rapidocr_onnxruntime import RapidOCR
+            local = _rapidocr_local_paths()
+            if local is not None:
+                logger.info(f"RapidOCR using local models from {_RAPIDOCR_MODEL_DIR}")
+                try:
+                    engine = RapidOCR(det_model_path=local["det"], rec_model_path=local["rec"], cls_model_path=local["cls"])
+                except TypeError:
+                    engine = RapidOCR()
+            else:
+                engine = RapidOCR()
+        except Exception:
+            try:
+                from rapidocr import RapidOCR  # pragma: no cover - alt package name
+                local = _rapidocr_local_paths()
+                if local is not None:
+                    try:
+                        engine = RapidOCR(det_model_path=local["det"], rec_model_path=local["rec"], cls_model_path=local["cls"])
+                    except TypeError:
+                        engine = RapidOCR()
+                else:
+                    engine = RapidOCR()
+            except Exception as exc:
+                logger.info(f"RapidOCR unavailable ({exc}); Tesseract text stands")
+                return None
+        _RAPIDOCR_ENGINE = engine
     try:
         import numpy as np
         result, _elapsed = engine(np.array(image.convert("RGB")))

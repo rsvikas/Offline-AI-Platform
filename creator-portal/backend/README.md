@@ -379,6 +379,16 @@ of them it keeps its original behaviour: read `pdf_source/` and publish to
 the command is missing, times out, or exits non-zero, the job is marked
 `failed` with the reason recorded in its logs.
 
+### RapidOCR (local models)
+
+Models are downloaded once to `tools/ocr/models/rapidocr/` (3 `.onnx` files):
+- `ch_PP-OCRv4_det_infer.onnx`
+- `ch_PP-OCRv4_rec_infer.onnx`
+- `ch_ppocr_mobile_v2.0_cls_infer.onnx`
+
+At runtime the code loads from that local folder only. No download happens at runtime. The engine is loaded once and reused.
+Code: `tools/knowledge_db/extractors/ocr.py` -> `_rapidocr_local_paths()` / `rapidocr_text()`, log line `RapidOCR using local models from ...`.
+
 ## Optional local LLM enrichment (llama.cpp)
 
 `app/services/llm_enrichment.py` adds a **local-only** verification pass on top of
