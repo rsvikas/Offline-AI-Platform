@@ -15,3 +15,6 @@ test-documentation/
 __pycache__/
 pdf_source/
 _scratch/
+
+# Archive folders
+docs/Archive/
